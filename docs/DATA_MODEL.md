@@ -50,8 +50,8 @@ erDiagram
 
 | Fase | Tabel |
 |---|---|
-| **F1** | `admins`, `brands`, `categories`, `tags`, `products`, `product_tags`, `product_variants`, `product_images`, `slug_redirects`, `settings`, `import_runs` |
-| **F2** | `collections`, `collection_products`, `batches`, `announcements`, `hero_slides`, `promo_banners`, `highlights`, `bio_links`, `utm_links`, `promotions`, `faqs`, `static_pages`, `events`, `daily_stats`, `admin_saved_views` |
+| **F1** | `admins`, `brands`, `categories`, `tags`, `products`, `product_tags`, `product_variants`, `product_images`, `slug_redirects`, `settings`, `import_runs`, `admin_saved_views` |
+| **F2** | `collections`, `collection_products`, `batches`, `announcements`, `hero_slides`, `promo_banners`, `highlights`, `bio_links`, `utm_links`, `promotions`, `faqs`, `static_pages`, `events`, `daily_stats` |
 | **F3** | `customers`, `orders`, `order_items`, `order_events`, `payments`, `promo_codes`, `restock_requests`, `notification_log`, `audit_log` |
 | **F4** | `customer_accounts`, `reviews`, `shipments`, `admin_invites` |
 | **F5** | `vendors` (multi-penjual), `loyalty_ledger`, `broadcasts` |
@@ -149,7 +149,7 @@ $$;
 | `admin_note` | text? | catatan internal. **Hanya admin** |
 | `save_pct` | smallint | **generated**: `round((1 - selling_price::numeric / ecommerce_price) * 100)` bila `ecommerce_price > 0` dan lebih besar dari `selling_price`, selain itu null |
 | `discount_pct` | smallint | **generated**: persen diskon toko dari `store_price` ke `store_sale_price` |
-| `search` | tsvector | **generated** dari nama, merek, kategori, warna (config `simple`) |
+| `search` | tsvector | dari nama, merek, kategori, warna, dan tag (config `simple`). **Dipelihara trigger**, bukan kolom generated, karena memakai tabel lain. Disegarkan saat produk, tag produk, nama merek, kategori, atau tag berubah |
 | `created_by`, `updated_by` | uuid | |
 
 Aturan bisnis yang ditegakkan database (constraint atau trigger):
@@ -431,7 +431,7 @@ RLS **aktif di semua tabel**. Tidak ada tabel tanpa policy.
 | Tabel atau objek | anon (publik) | admin `editor` | admin `cashier` | admin `owner` |
 |---|---|---|---|---|
 | `v_products_public`, `brands`, `categories`, `tags` | baca | tulis | baca | tulis |
-| `products` (tabel langsung) | **tidak ada akses** | tulis | baca | tulis |
+| `products` (tabel langsung) | hanya kolom publik pada baris yang terlihat (`source_url`, `admin_note`, `legacy_id`, `created_by`, `updated_by` tidak diberikan). Aplikasi tetap membaca lewat `v_products_public` | tulis | baca | tulis |
 | `product_variants`, `product_images`, `product_tags` | baca bila produk terlihat | tulis | baca | tulis |
 | `collections`, `highlights`, `hero_slides`, `promo_banners`, `announcements`, `bio_links`, `faqs`, `static_pages` | baca yang aktif dan dalam jadwal | tulis | baca | tulis |
 | `settings` | baca kunci `public.*` | tulis `public.*` | baca | tulis semua |
@@ -447,7 +447,7 @@ RLS **aktif di semua tabel**. Tidak ada tabel tanpa policy.
 
 Catatan penting:
 - **Pesanan dibuat dan dibaca lewat server** (server action dengan service role, divalidasi Zod, dibatasi laju). Anon tidak pernah menyentuh tabel pesanan. Pembeli melihat statusnya lewat `public_token` yang diverifikasi di server.
-- `anon` tidak boleh membaca `products` langsung. Akses lewat `v_products_public`.
+- `anon` hanya mendapat kolom publik dari `products` (grant per kolom + policy baris terlihat), jadi `select *` oleh anon sengaja gagal. Aplikasi membaca lewat `v_products_public` (`security_invoker`), bukan langsung dari tabel.
 - Kunci service role hanya di server dan script. Tidak pernah di kode klien atau variabel `NEXT_PUBLIC_*`.
 - Setiap policy diuji di `supabase/tests` (pgTAP atau skrip SQL) sebelum migrasi digabung.
 

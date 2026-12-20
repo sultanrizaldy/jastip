@@ -39,6 +39,8 @@ Untuk setiap tabel dan peran (anon, editor, cashier, owner): uji bahwa yang seha
 - Admin nonaktif tidak punya akses.
 - Bucket `payment-proofs` tidak terbaca anon.
 
+**Implementasi (F1):** skrip SQL polos, bukan pgTAP. `supabase/tests/run.sh` membuat database sementara, menerapkan `bootstrap.sql` (peniru objek Supabase: peran, `auth.users`, `auth.uid()`, `storage`), semua migrasi, `seed.sql`, lalu menjalankan `supabase/tests/*.test.sql` dengan pembantu di `helpers.sql`. Tiap berkas berjalan dalam satu transaksi yang di-rollback. Jalankan lokal dengan Postgres 15+ (`PGHOST`, `PGPORT`, `PGUSER`), di CI lewat job `db`.
+
 ### 3.3 Pesanan (F3)
 - Transisi status sah diterima dan yang tidak sah **ditolak** (trigger).
 - `createOrder`: harga dari klien diabaikan, idempotensi, batas laju, honeypot.
