@@ -1,6 +1,6 @@
 # Admin — Spesifikasi Dashboard
 
-> Status: **Draft v0.2**. Rancangan visual admin sudah dibuat di canvas (board A0–A11) dan **menunggu persetujuan pemilik**. Jangan dibangun sebelum disetujui. Bagian 18 mencatat rancangannya agar bisa direproduksi.
+> Status: **Draft v0.2**. Rancangan visual admin (board A0–A11) **disetujui pemilik**. Bagian 18 mencatat rancangannya agar bisa direproduksi.
 > Dokumen terkait: [PRD](./PRD.md) bagian 2.3 · [DATA_MODEL](./DATA_MODEL.md) · [ARCHITECTURE](./ARCHITECTURE.md) · [MARKETING](./MARKETING.md) · [ORDERS](./ORDERS.md) · [SECURITY](./SECURITY.md)
 
 ## 1. Tujuan
@@ -306,7 +306,7 @@ Sudah dirancang (menunggu persetujuan, lihat bagian 18). Urutan yang dipakai:
 5. Dashboard.
 6. Inbox pesanan dan detail pesanan.
 
-## 18. Rancangan visual (diajukan, menunggu persetujuan)
+## 18. Rancangan visual (disetujui)
 
 Canvas: https://claude.ai/artifact/1KagcKC5JYtJbXQBxsjKvC, board **A0–A11**. Semua produk, foto, dan harga dari katalog lama. Angka dashboard, nama pembeli, nomor rekening, dan handle adalah **contoh** dan diberi label di desain.
 

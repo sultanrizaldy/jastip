@@ -396,11 +396,11 @@ Desain ini mengandaikan data yang **belum ada** di Google Sheet lama. Tambahkan 
 | Sudah didesain | Belum (urutan prioritas) |
 |---|---|
 | Home (desktop, mobile), Marketing Kit, Mega menu | **P1:** search overlay dan hasil, Saved / Wishlist, landing kampanye / koleksi, pengecekan aksesibilitas |
-| Katalog + filter, halaman produk, Titipan | **Admin: diajukan, menunggu persetujuan** (board A0–A11, lihat [ADMIN.md](./ADMIN.md) bagian 18). Belum boleh dibangun sebelum disetujui |
+| Katalog + filter, halaman produk, Titipan | **Admin: disetujui** (board A0–A11, lihat [ADMIN.md](./ADMIN.md) bagian 18) |
 | Sosial: top bar, footer, Follow along, Share, /bio, kartu share | **P2:** halaman brand, How it works / FAQ / Contact, layout tablet 768, layar admin sederhana (brand, kategori, tag, FAQ, halaman statis, batch, pelanggan, pengaturan toko) |
 | State: loading, kosong, error, produk | **Nanti:** pedoman foto (rasio 4:5, lebar min. 1200 px), panduan salinan, analitik |
 | Token, komponen, gerak | |
-| Admin (diajukan): dashboard, produk, editor + ring, tambah cepat HP, aksi massal, impor, marketing, promosi, koleksi, pesanan, login, keadaan | |
+| Admin (disetujui): dashboard, produk, editor + ring, tambah cepat HP, aksi massal, impor, marketing, promosi, koleksi, pesanan, login, keadaan | |
 
 Layar yang belum didesain **tidak boleh dibangun dengan gaya sendiri**. Rancang dulu di canvas, minta persetujuan pemilik, baru bangun.
 

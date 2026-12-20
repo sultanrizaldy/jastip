@@ -60,10 +60,10 @@ Kode epik: **E{fase}.{nomor}**. Ketergantungan ditulis di kolom terakhir. "Desai
 | E1.9 | Titipan: Zustand + persist, drawer/sheet, pesan WhatsApp, layar "WhatsApp tidak terbuka?" | ORDERS §2 | ✔ | E1.4 |
 | E1.10 | Favorit lokal dan halaman Saved | PRD C/A | ○ | E1.4 |
 | E1.11 | SEO: metadata, JSON-LD, sitemap, robots, OG default, redirect slug | SEO | n/a | E1.8 |
-| E1.12 | Admin: login magic link, layout, daftar produk, filter tersimpan | ADMIN §4, §6, §18 | ✔ diajukan (A1, A2, A11) | E1.1 |
-| E1.13 | Admin: tambah cepat dan editor produk, unggah foto + pipeline gambar | ADMIN §6, §18 | ✔ diajukan (A3, A4) | E1.12 |
-| E1.14 | Admin: brand, kategori, tag, aksi massal dengan pratinjau dan undo | ADMIN §6, §18 | aksi massal ✔ diajukan (A2, A6), brand/kategori/tag ○ | E1.12 |
-| E1.15 | Admin: impor dan ekspor CSV | ADMIN §6, §18 | ✔ diajukan (A6) | E1.13 |
+| E1.12 | Admin: login magic link, layout, daftar produk, filter tersimpan | ADMIN §4, §6, §18 | ✔ disetujui (A1, A2, A11) | E1.1 |
+| E1.13 | Admin: tambah cepat dan editor produk, unggah foto + pipeline gambar | ADMIN §6, §18 | ✔ disetujui (A3, A4) | E1.12 |
+| E1.14 | Admin: brand, kategori, tag, aksi massal dengan pratinjau dan undo | ADMIN §6, §18 | aksi massal ✔ disetujui (A2, A6), brand/kategori/tag ○ | E1.12 |
+| E1.15 | Admin: impor dan ekspor CSV | ADMIN §6, §18 | ✔ disetujui (A6) | E1.13 |
 | E1.16 | Skrip `import:sheet` dan laporan, impor ke staging | MIGRATION | n/a | E1.1 |
 | E1.17 | Halaman 404, error, loading, kosong, habis stok | DESIGN §5.8 | ✔ | E1.4 |
 | E1.18 | Analytics ringan (event dasar) dan kebijakan privasi/Syarat awal | ANALYTICS, SECURITY §9 | ○ | E1.6 |
@@ -123,7 +123,7 @@ Tidak dipecah sekarang. Akan dirinci setelah F3 berjalan dan data nyata tersedia
 
 | Risiko | Dampak | Penanganan |
 |---|---|---|
-| Rancangan admin menunggu persetujuan | Menahan E1.12–E1.15 | Pemilik meninjau board A0–A11. Layar sederhana yang tersisa (brand, kategori, tag, FAQ, batch, pelanggan) mengikuti pola yang ada |
+| Layar admin sederhana belum dirancang | Menahan sebagian E1.14 | Rancangan inti A0–A11 sudah disetujui. Layar sederhana yang tersisa (brand, kategori, tag, FAQ, batch, pelanggan) mengikuti pola yang ada |
 | Foto lama di URL eksternal hilang | Produk tanpa foto saat impor | Laporan impor, `--retry-images`, unggah manual |
 | In-app browser IG/TikTok menahan link | Pembeli tidak sampai ke WhatsApp | Layar "WhatsApp tidak terbuka?", uji manual di perangkat |
 | Anggaran JS 150 KB terlampaui | Lighthouse turun | Server Component dulu, CSS untuk animasi, pantau di CI |
@@ -137,4 +137,4 @@ Daftar lengkap ada di PRD bagian 13. Yang berpengaruh pada F0–F1:
 1. Konfirmasi pemetaan kategori impor (Shoes→Sneakers, Slipper→Slippers, Bag→Bags, Shirt→Baju, Wallet→Dompet).
 2. Domain produksi dan proyek Supabase/Vercel (akun siapa yang membuat).
 3. Handle Instagram dan TikTok (sementara `@handle.kamu`, berlabel contoh).
-4. Persetujuan rancangan admin (board A0–A11 sudah dibuat, menunggu keputusan).
+4. Rancangan admin A0–A11 disetujui.

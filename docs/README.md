@@ -57,10 +57,10 @@ Aturan kerja dan batasan keras untuk Claude Code dan kontributor ada di [`../CLA
 |---|---|---|
 | PRD | v0.3 | 10 pertanyaan terbuka di bagian 13 |
 | ROADMAP | v0.3 | F4 dan F5 belum dirinci |
-| DESIGN | disetujui (situs) | Search overlay, wishlist, dan landing kampanye **belum didesain**. Admin sudah dirancang (A0–A11) dan **menunggu persetujuan** |
+| DESIGN | disetujui | Search overlay, wishlist, dan landing kampanye **belum didesain**. Admin (A0–A11) sudah disetujui |
 | ARCHITECTURE | v0.2 | |
 | DATA_MODEL | v0.2 | Keputusan terbuka di bagian 15 |
-| ADMIN | v0.2 | Bagian 18 memuat rancangan visual yang diajukan |
+| ADMIN | v0.2 | Bagian 18 memuat rancangan visual yang disetujui |
 | ORDERS, MARKETING, MIGRATION, SECURITY, TESTING, DEPLOYMENT, ANALYTICS, SEO, CONTENT_GUIDE | v0.1 | Draf lengkap, ditinjau pemilik sebelum eksekusi |
 
 ## Aturan memperbarui dokumen
