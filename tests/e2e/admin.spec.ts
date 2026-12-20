@@ -179,7 +179,16 @@ test("ring editor: drag draws a ring preview, sliders adjust it, sample mode exp
   const dialog = page.getByRole("dialog", { name: "Ring dan catatan foto" });
   await expect(dialog).toBeVisible();
   const surface = dialog.locator("div.touch-none");
-  const box = (await surface.boundingBox())!;
+  // The sheet slides in from the bottom on mobile: wait until it stops moving before dragging.
+  let box = (await surface.boundingBox())!;
+  await expect
+    .poll(async () => {
+      const now = (await surface.boundingBox())!;
+      const settled = now.y === box.y && now.x === box.x;
+      box = now;
+      return settled;
+    })
+    .toBe(true);
   await expect(surface.locator("svg")).toHaveCount(0);
 
   await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.3);
