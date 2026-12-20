@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BulkProductList } from "@/components/admin/bulk-product-list";
 import { PageHead } from "@/components/admin/page-head";
+import { SavedViews } from "@/components/admin/saved-views";
 import { STATUS_LABELS } from "@/components/admin/status-badge";
 import { EmptyState } from "@/components/states/empty-state";
 import { ButtonLink } from "@/components/ui/button";
 import { listAdminProducts } from "@/lib/admin/products";
+import { listSavedViews } from "@/lib/admin/saved-views";
 import {
   ADMIN_PAGE_SIZE,
   PRODUCT_STATUSES,
@@ -28,7 +30,10 @@ export default async function AdminProductsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const f = parseAdminFilters(await searchParams);
-  const { rows, total, pageCount } = await listAdminProducts(f);
+  const [{ rows, total, pageCount }, views] = await Promise.all([
+    listAdminProducts(f),
+    listSavedViews(),
+  ]);
   const tabs: { label: string; status?: AdminFilters["status"] }[] = [
     { label: "Semua" },
     ...PRODUCT_STATUSES.map((s) => ({ label: STATUS_LABELS[s], status: s })),
@@ -41,6 +46,12 @@ export default async function AdminProductsPage({
         title="Semua produk"
         italic="produk"
         actions={<ButtonLink href="/admin/produk/baru">Tambah cepat</ButtonLink>}
+      />
+
+      <SavedViews
+        views={views}
+        current={{ q: f.q, status: f.status, issue: f.issue, sort: f.sort }}
+        currentQuery={serializeAdminFilters({ ...f, page: 1 })}
       />
 
       <nav

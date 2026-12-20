@@ -152,3 +152,21 @@ test("taxonomy: items in use cannot be deleted", async ({ page }) => {
   const firstDelete = page.getByRole("button", { name: "Hapus" }).first();
   await expect(firstDelete).toBeDisabled();
 });
+
+test("saved views: chips link to filtered lists and saving explains sample mode", async ({
+  page,
+}) => {
+  await page.goto("/admin/produk");
+  await page.getByRole("link", { name: "Draf", exact: true }).click();
+  await expect(page).toHaveURL(/status=draft/);
+  await expect(page.getByRole("link", { name: "Draf", exact: true })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await page.getByRole("button", { name: "Simpan tampilan ini" }).click();
+  await page.getByLabel("Nama tampilan").fill("Draf minggu ini");
+  await page.getByRole("button", { name: "Simpan", exact: true }).click();
+  await expect(page.getByText(/Mode contoh/)).toBeVisible();
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+});
