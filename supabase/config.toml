@@ -1,0 +1,26 @@
+# Konfigurasi Supabase CLI untuk pengembangan lokal. Jalankan `supabase start` setelah menginstal CLI.
+# Skema dan RLS ditulis sebagai migrasi di supabase/migrations (docs/DATA_MODEL.md). F0 hanya menyiapkan kerangka.
+project_id = "jastip"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/admin/auth/callback"]
+enable_signup = false
+
+[auth.email]
+enable_signup = false
+enable_confirmations = false
