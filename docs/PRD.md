@@ -110,4 +110,4 @@ Masalah versi 1:
 3. Apakah harga ditampilkan sebagai satu harga jual saja, atau juga harga toko dan hemat?
 4. Siapa saja admin awal, dan apakah tim perlu role berbeda?
 5. Apakah analytics pihak ketiga (PostHog/GA) diinginkan, atau cukup Vercel Analytics?
-6. Pilihan final palet dan tipografi (lihat opsi di DESIGN.md).
+6. ~~Pilihan final palet dan tipografi~~ Terjawab: lihat [DESIGN.md](./DESIGN.md).
