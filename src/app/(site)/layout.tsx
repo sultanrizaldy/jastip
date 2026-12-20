@@ -1,6 +1,6 @@
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
-import { TitipanDrawer } from "@/components/titipan/titipan-drawer";
+import { TitipanDrawerLazy } from "@/components/titipan/titipan-drawer-lazy";
 import { TopBar } from "@/components/site/top-bar";
 import { listProducts } from "@/lib/queries/products";
 import { getPublicSettings } from "@/lib/queries/settings";
@@ -25,7 +25,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <Header />
       <main id="main">{children}</main>
       <Footer settings={settings} brands={brands} />
-      <TitipanDrawer waNumber={settings.whatsapp.number} />
+      <TitipanDrawerLazy waNumber={settings.whatsapp.number} />
     </>
   );
 }
