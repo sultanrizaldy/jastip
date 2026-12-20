@@ -1,6 +1,21 @@
 # Jastip Premium — Static Site
 
-> **Rebuild sedang direncanakan (Jastip Premium v2, Next.js + Supabase).** Semua rencana ada di [`docs/`](./docs/README.md). README di bawah menjelaskan situs lama (v1) yang masih live dan akan dipindahkan ke `legacy/` saat scaffold dibuat (F0).
+> **Jastip Premium v2 (Next.js + Supabase) sedang dibangun.** Rencana lengkap ada di [`docs/`](./docs/README.md). Situs lama (v1) sudah dipindahkan ke [`legacy/`](./legacy/README.md) dan dibiarkan sebagai referensi.
+
+## Mulai (v2)
+
+```bash
+pnpm install
+cp .env.example .env.local   # isi nilainya
+pnpm dev                     # http://localhost:3000
+pnpm typecheck && pnpm lint && pnpm test && pnpm build
+```
+
+Uji e2e (Playwright, 375 px dan 1440 px): `pnpm e2e`. Di container yang sudah punya Chromium, set `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
+
+---
+
+README di bawah menjelaskan situs lama (v1). Path `index.html` kini ada di `legacy/index.html`.
 
 
 Website katalog jastip (jasa titip) Jakarta Premium Outlet.
