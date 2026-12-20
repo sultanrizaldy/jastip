@@ -10,6 +10,16 @@ Katalog jasa titip Jakarta Premium Outlet. Pembeli melihat produk, lalu memesan 
 
 Rebuild dari situs statis lama (`index.html` + Google Apps Script). File lama dibiarkan sebagai referensi dan **dipindahkan ke `legacy/`** begitu scaffold Next.js dibuat. Jangan mengubah perilakunya.
 
+## PERINTAH UTAMA: desain (berlaku selamanya)
+
+Pemilik proyek serius soal desain. Desain **tidak boleh generik dan tidak boleh terlihat seperti "AI slop"**. Ini mengalahkan semua preferensi lain.
+
+1. **Persetujuan dulu.** Jangan push, commit, atau membangun UI final sebelum pemilik menyetujui arah desain secara eksplisit. Eksplorasi dibuat di Claude Design (canvas), bukan langsung di kode.
+2. **Konsep spesifik.** Setiap arah desain harus berakar pada sesuatu yang nyata dari bisnis jastip (struk, price tag, antrean, chat dengan admin), bukan sekadar kombinasi palet dan font.
+3. **Hindari klise:** gradien ungu-biru, kartu rounded seragam di mana-mana, hero tengah dengan dua tombol, emoji sebagai ikon, krem + serif + terakota sebagai default, Inter/Space Grotesk sebagai pilihan aman, layout serba simetris.
+4. **Beri pilihan.** Tawarkan beberapa arah yang berbeda secara konsep, jelaskan alasannya, lalu biarkan pemilik memilih.
+5. **Tidak ada konten palsu** (testimoni, angka, klaim) tanpa label contoh.
+
 ## Stack
 
 Next.js (App Router) · TypeScript strict · Tailwind v4 · Radix UI · Supabase (Postgres, Auth, Storage) · Zod · Zustand · Vitest · Playwright · pnpm · Vercel.
