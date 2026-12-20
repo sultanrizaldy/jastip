@@ -298,7 +298,7 @@ Ringkas (lengkap di [SECURITY.md](./SECURITY.md)): magic link, hanya email di ta
 
 ## 17. Urutan rancangan di canvas
 
-Sudah dirancang (menunggu persetujuan, lihat bagian 18). Urutan yang dipakai:
+Sudah dirancang dan disetujui (lihat bagian 18). Urutan yang dipakai:
 1. Kerangka admin (sidebar, bar bawah mobile, header) dan daftar produk.
 2. Tambah cepat dan editor produk, termasuk alat penanda ring.
 3. Aksi massal dan impor CSV.
