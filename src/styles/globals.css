@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+/* Token desain: sumber kebenaran ada di docs/DESIGN.md bagian 2. */
+@theme {
+  --color-ink: #151013;
+  --color-ink-soft: #3e3338;
+  --color-muted: #5a4e54;
+  --color-subtle: #8a7c83;
+  --color-bone: #f4f0ed;
+  --color-blush: #f4cfd8;
+  --color-rasp: #c4185f;
+  --color-rasp-tint: #fbe3ec;
+  --color-butter: #f3e27a;
+  --color-lav: #e3daf2;
+  --color-line: #e3d9dd;
+  --color-line-strong: #cfc5c9;
+  --color-white: #fff;
+
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  --font-hand: var(--font-reenie), "Bradley Hand", cursive;
+
+  --radius-xs: 12px;
+  --radius-sm: 16px;
+  --radius-md: 22px;
+  --radius-lg: 28px;
+  --radius-xl: 36px;
+  --radius-2xl: 44px;
+  --radius-pill: 999px;
+
+  --shadow-float: 0 18px 40px rgba(80, 20, 50, 0.18);
+
+  --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --breakpoint-sm: 390px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1440px;
+}
+
+:root {
+  --dur-instant: 100ms;
+  --dur-fast: 160ms;
+  --dur-base: 240ms;
+  --dur-slow: 400ms;
+  --dur-hero: 600ms;
+  --container: 1440px;
+  --gutter: 16px;
+  --tap: 44px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 32px;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 40px;
+  }
+}
+@media (min-width: 1440px) {
+  :root {
+    --gutter: 56px;
+  }
+}
+
+html {
+  background: var(--color-bone);
+  color: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  font-variant-numeric: lining-nums;
+}
+
+@media (min-width: 768px) {
+  body {
+    font-size: 15px;
+  }
+}
+
+/* Fokus terlihat: garis 2px, jarak 3px, tidak pernah dihapus. */
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+.on-dark :focus-visible {
+  outline-color: var(--color-white);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
