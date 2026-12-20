@@ -25,7 +25,18 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title,
     description: `${title} dari Jakarta Premium Outlet, ${formatRupiah(p.price.effective)}. Titip lewat WhatsApp, bayar setelah stok pasti.`,
     alternates: { canonical: `/produk/${p.slug}` },
-    openGraph: cover ? { images: [cover.startsWith("/") ? cover : storageUrl(cover)] } : undefined,
+    openGraph: cover
+      ? {
+          images: [
+            {
+              url: `/api/og/product/${p.slug}?format=og`,
+              width: 1200,
+              height: 630,
+              alt: title,
+            },
+          ],
+        }
+      : undefined,
   };
 }
 
@@ -114,7 +125,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               </ul>
             ) : null}
             <div className="mt-8">
-              <ShareRow title={name} path={`/produk/${product.slug}`} />
+              <ShareRow title={name} path={`/produk/${product.slug}`} slug={product.slug} />
             </div>
           </div>
         </div>

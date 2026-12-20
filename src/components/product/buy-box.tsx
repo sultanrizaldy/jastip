@@ -72,6 +72,11 @@ export function BuyBox({ product, waNumber }: { product: ProductDetail; waNumber
     `Halo, aku mau tanya soal ${name}${product.color ? ` (${product.color})` : ""}.`,
   );
 
+  const notifyUrl = buildWaUrl(
+    waNumber,
+    `Halo, kabari aku kalau ${name}${product.color ? ` (${product.color})` : ""} restock ya.`,
+  );
+
   return (
     <div>
       {needsSize ? (
@@ -116,9 +121,15 @@ export function BuyBox({ product, waNumber }: { product: ProductDetail; waNumber
         )}
       >
         {soldOut ? (
-          <ButtonLink href={askUrl} external fullWidth size="lg">
-            Tanya admin soal restock
-          </ButtonLink>
+          <div id="notify" className="scroll-mt-28">
+            <ButtonLink href={notifyUrl} external fullWidth size="lg">
+              Notify me
+            </ButtonLink>
+            <p className="text-muted mt-2 text-center text-[12px]">
+              Kamu chat admin lewat WhatsApp dan dikabari kalau barangnya masuk lagi. Nomormu tidak
+              disimpan di situs ini.
+            </p>
+          </div>
         ) : (
           <Button size="lg" fullWidth onClick={submit} aria-live="polite">
             <span

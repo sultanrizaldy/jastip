@@ -4,8 +4,8 @@ import { useState } from "react";
 import { IconCheck, IconCopy, IconWhatsApp } from "@/components/ui/icons";
 import { buildWaUrl } from "@/lib/whatsapp";
 
-/** Baris Share: WhatsApp dan salin tautan. Kartu IG Story/TikTok ikut di F2 (kartu share). */
-export function ShareRow({ title, path }: { title: string; path: string }) {
+/** Baris Share: WhatsApp, salin tautan, dan unduh kartu Story/Feed (MARKETING 3.7). */
+export function ShareRow({ title, path, slug }: { title: string; path: string; slug: string }) {
   const [copied, setCopied] = useState(false);
   const url = () => `${window.location.origin}${path}`;
   const pill =
@@ -47,6 +47,17 @@ export function ShareRow({ title, path }: { title: string; path: string }) {
         {copied ? <IconCheck size={16} /> : <IconCopy size={16} />}{" "}
         {copied ? "Tersalin" : "Copy link"}
       </button>
+      {(["story", "feed"] as const).map((f) => (
+        <a
+          key={f}
+          className={pill}
+          href={`/api/og/product/${slug}?format=${f}`}
+          download={`${slug}-${f}.png`}
+        >
+          {f === "story" ? "Story card" : "Feed card"}
+          <span className="sr-only"> (unduh gambar)</span>
+        </a>
+      ))}
     </div>
   );
 }

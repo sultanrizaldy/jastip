@@ -21,7 +21,7 @@ function PhotoFrame({ name, children }: { name?: string; children: React.ReactNo
 
 /**
  * Kartu produk (DESIGN 4.4): foto 4:5, hati kanan atas, quick-add kanan bawah, badge kiri atas,
- * lalu merek, nama, warna, harga, dan hemat. Habis: foto dipudarkan + badge Sold out, tanpa quick-add.
+ * lalu merek, nama, warna, harga, dan hemat. Habis: foto dipudarkan + badge Sold out, quick-add diganti "Notify me" (tautan ke halaman produk).
  * Tombol berada di luar tautan supaya tidak ada elemen interaktif bersarang; tautan foto
  * disembunyikan dari pembaca layar karena tautan teks sudah mewakilinya.
  */
@@ -98,11 +98,19 @@ export function ProductCard({
             name={fullName}
             className="absolute top-3 right-3"
           />
-          {!soldOut ? (
-            <div className="absolute right-3 bottom-3">
+          <div className="absolute right-3 bottom-3">
+            {soldOut ? (
+              <Link
+                href={`${href}#notify`}
+                aria-label={`Notify me soal ${fullName}`}
+                className="rounded-pill border-ink text-ink hover:bg-bone inline-flex h-11 items-center border bg-white px-4 text-[11px] font-bold tracking-[0.12em] uppercase transition-colors duration-[var(--dur-fast)]"
+              >
+                Notify me
+              </Link>
+            ) : (
               <QuickAddButton product={product} />
-            </div>
-          ) : null}
+            )}
+          </div>
         </div>
       </PhotoFrame>
 

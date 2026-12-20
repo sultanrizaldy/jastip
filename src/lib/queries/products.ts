@@ -286,7 +286,8 @@ async function getProductBySlugUncached(slug: string): Promise<ProductDetail | n
         ring:
           i.ring_x === null || i.ring_y === null || i.ring_w === null || i.ring_h === null
             ? null
-            : { x: i.ring_x, y: i.ring_y, w: i.ring_w, h: i.ring_h },
+            : // Basis data menyimpan per mil (0–1000); komponen Ring memakai persen.
+              { x: i.ring_x / 10, y: i.ring_y / 10, w: i.ring_w / 10, h: i.ring_h / 10 },
         handNote: i.hand_note,
       })),
     variants: z
