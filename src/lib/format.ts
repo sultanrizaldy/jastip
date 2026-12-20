@@ -27,3 +27,8 @@ export function slugify(input: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
+
+/** Rupiah tanpa spasi ("Rp610.000"), untuk pesan WhatsApp. */
+export function formatRupiahCompact(amount: number): string {
+  return formatRupiah(amount).replace(/\s/g, "");
+}
