@@ -203,3 +203,40 @@ export function fixtureDetail(slug: string): ProductDetail | null {
     updatedAt: p.publishedAt ?? "2026-12-18T00:00:00Z",
   };
 }
+
+/** Baris admin contoh: katalog publik ditambah beberapa draf (tanpa foto, tanpa pembanding). */
+export function fixtureAdminRows(): import("@/lib/admin/products").AdminProductRow[] {
+  const published = fixtureCatalog.map((p) => ({
+    id: p.id,
+    slug: p.slug,
+    name: p.name,
+    color: p.color,
+    brand: p.brand.name,
+    category: p.category.name,
+    status: p.status as import("@/lib/schemas/admin-filters").ProductStatus,
+    sellingPrice: p.price.selling,
+    savePct: p.price.savePct,
+    ecommercePrice: p.price.ecommerce,
+    publishedAt: p.publishedAt,
+    updatedAt: p.publishedAt ?? "2026-12-01T00:00:00Z",
+    coverPath: p.cover?.path ?? null,
+    imageCount: p.imageCount,
+  }));
+  const drafts = ["Contoh draf A", "Contoh draf B"].map((name, i) => ({
+    id: `00000000-0000-4000-8000-9000000000${i}0`,
+    slug: `contoh-draf-${i}`,
+    name,
+    color: null,
+    brand: "Nike",
+    category: "Sneakers",
+    status: "draft" as const,
+    sellingPrice: 899_000 + i * 100_000,
+    savePct: null,
+    ecommercePrice: null,
+    publishedAt: null,
+    updatedAt: `2026-12-${19 + i}T08:00:00Z`,
+    coverPath: null,
+    imageCount: 0,
+  }));
+  return [...published, ...drafts];
+}
