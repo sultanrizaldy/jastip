@@ -1,9 +1,9 @@
 # PRD — Jastip Premium v2 (Rebuild)
 
-> Status: **Draft v0.2** · Bahasa: Indonesia · Owner: Sultan
-> Dokumen terkait: [ARCHITECTURE](./ARCHITECTURE.md) · [DATA_MODEL](./DATA_MODEL.md) · [DESIGN](./DESIGN.md) · [ROADMAP](./ROADMAP.md) · [../CLAUDE.md](../CLAUDE.md)
+> Status: **Draft v0.3** · Bahasa: Indonesia · Owner: Sultan
+> Dokumen terkait: [Indeks dokumen](./README.md) · [ARCHITECTURE](./ARCHITECTURE.md) · [DATA_MODEL](./DATA_MODEL.md) · [DESIGN](./DESIGN.md) · [ADMIN](./ADMIN.md) · [ORDERS](./ORDERS.md) · [MARKETING](./MARKETING.md) · [ROADMAP](./ROADMAP.md) · [../CLAUDE.md](../CLAUDE.md)
 >
-> Perubahan dari v0.1: tujuan naik dari "katalog + order WhatsApp" menjadi **semi e-commerce profesional**. Fitur dipetakan per domain dan per fase. Bagian 11 mencatat keputusan scope yang perlu persetujuan pemilik.
+> Perubahan dari v0.2: **payment gateway dibatalkan permanen** (pemilik mengelola pembayaran sendiri). Ditambah domain Promosi, kemampuan admin untuk update katalog massal, dan bagian 2.3 "Kemampuan yang harus dimiliki admin". Spesifikasi lengkap admin ada di [ADMIN.md](./ADMIN.md).
 
 ---
 
@@ -36,10 +36,10 @@ Jastip beda dari toko biasa: harga dan stok barang outlet berubah dan **harus di
 | Katalog, pencarian, filter, harga dibanding e-commerce | Stok dan ukuran di toko |
 | Keranjang ("Titipan"), pembuatan pesanan, nomor order | Harga final jika berubah |
 | Status pesanan yang bisa dilacak pembeli | Pembelian barang di JPO |
-| Instruksi pembayaran, pengingat, notifikasi | Verifikasi pembayaran (sampai ada payment gateway) |
+| Instruksi pembayaran, pengingat, notifikasi | Menerima dan mencatat pembayaran (pemilik yang mengelola, tanpa payment gateway) |
 | Ringkasan dan laporan untuk admin | Pengiriman atau serah terima |
 
-Pembayaran selalu **setelah stok dikonfirmasi**. Ini bagian dari kepercayaan, bukan kekurangan fitur.
+Pembayaran selalu **setelah stok dikonfirmasi**, dan **dikelola langsung oleh pemilik** (transfer bank atau QRIS). Sistem tidak memproses uang: hanya menampilkan instruksi, menerima bukti bayar, dan mencatat status. Tidak ada payment gateway, sekarang maupun nanti.
 
 ### 2.2 Tujuan terukur
 
@@ -50,6 +50,20 @@ Pembayaran selalu **setelah stok dikonfirmasi**. Ini bagian dari kepercayaan, bu
 5. **Konversi:** dari lihat produk sampai pesanan terkirim ≤ 3 tap.
 6. **Terpercaya:** pembeli selalu tahu status pesanannya tanpa harus bertanya (mulai Fase 3).
 7. **Terukur:** setiap kanal (IG, TikTok, WA) bisa dilacak sampai ke pesanan (mulai Fase 2).
+
+### 2.3 Kemampuan yang harus dimiliki admin
+
+Syarat utama dari pemilik: **marketing, promosi, dan update katalog dilakukan sendiri dari web, tanpa developer.**
+
+| Kebutuhan | Yang bisa dilakukan admin | Fase |
+|---|---|---|
+| **Update katalog** | Tambah, ubah, duplikat, sembunyikan, jadwalkan produk. Upload banyak foto dari kamera HP. Edit harga dan status massal. Impor dan ekspor CSV. Kelola brand, kategori, tag, koleksi | F1 |
+| **Marketing** | Announcement bar, hero slide, banner promo, highlight circle, halaman `/bio`, kartu share, link kampanye (UTM), WhatsApp channel | F2 |
+| **Promosi** | Harga promo produk berjadwal, promo fee (mis. gratis fee di atas Rp1,5jt), badge otomatis dan manual, countdown batch, koleksi kampanye, kode promo | F2–F3 |
+| **Konten** | FAQ, halaman statis, poin kepercayaan, template pesan WhatsApp | F2 |
+| **Pesanan** | Inbox pesanan, konfirmasi stok, catat pembayaran, ubah status, kirim notifikasi WhatsApp | F3 |
+| **Pengaturan dan tim** | Nomor WhatsApp, handle sosial, info toko, undang admin, atur peran | F2–F4 |
+| **Pemantauan** | Dashboard ringkas, klik per kanal, produk paling diminati, audit log | F2–F4 |
 
 ## 3. Prinsip produk
 
@@ -88,12 +102,13 @@ Titipan ──kirim──▶ Submitted ──admin cek──▶ Stock checked �
 
 - Pesanan tersimpan di database **sebelum** WhatsApp dibuka, jadi tidak hilang kalau chat gagal.
 - Pembeli menerima nomor order dan tautan status. Admin menerima pesanan di inbox.
-- Setiap perubahan status memicu pesan WhatsApp templat (kirim manual sekali tap di Fase 3, otomatis di Fase 4).
-- Cabang: dibatalkan pembeli, ditolak karena stok habis, sebagian dikonfirmasi, refund atau kredit toko (Fase 4).
+- Setiap perubahan status memicu pesan WhatsApp templat (admin kirim sekali tap di F3, otomatis di F4 bila API WhatsApp dipakai).
+- Cabang: dibatalkan pembeli, ditolak karena stok habis, sebagian dikonfirmasi, refund atau kredit toko (dicatat manual). Detail status dan aturan ada di [ORDERS.md](./ORDERS.md).
+- Pembayaran dikelola pemilik: pembeli transfer atau bayar QRIS, mengunggah bukti, admin menandai lunas.
 
 ## 6. Pemetaan fitur
 
-Kode fase: **F0** Fondasi · **F1** Katalog dan Titipan · **F2** Marketing dan pertumbuhan · **F3** Semi-commerce · **F4** Commerce penuh · **F5** Skala.
+Kode fase: **F0** Fondasi · **F1** Katalog dan Titipan · **F2** Marketing dan pertumbuhan · **F3** Semi-commerce · **F4** Pelanggan dan operasional lanjutan · **F5** Skala.
 Kolom "Desain": ✔ sudah ada di canvas, ○ belum (harus dirancang dan disetujui sebelum dibangun).
 
 ### A. Penemuan dan katalog
@@ -143,22 +158,21 @@ Kolom "Desain": ✔ sudah ada di canvas, ○ belum (harus dirancang dan disetuju
 | C11 | Pesan ulang dari pesanan lama | F4 | ○ |
 | C12 | Voucher dan kode promo | F4 | ○ |
 
-### D. Pembayaran
+### D. Pembayaran (dikelola pemilik, tanpa payment gateway)
 | ID | Fitur | Fase | Desain |
 |---|---|---|---|
-| D1 | Instruksi transfer manual dan unggah bukti bayar | F3 | ○ |
-| D2 | Verifikasi pembayaran oleh admin | F3 | ○ |
-| D3 | Payment gateway: QRIS, virtual account, e-wallet | F4 | ○ |
-| D4 | Invoice PDF dan bukti pembayaran | F4 | ○ |
-| D5 | Refund dan kredit toko | F4 | ○ |
-| D6 | DP dan pelunasan untuk barang mahal (opsional) | F4 | ○ |
+| D1 | Instruksi pembayaran (rekening, QRIS statis) dan unggah bukti bayar oleh pembeli | F3 | ○ |
+| D2 | Pencatatan pembayaran oleh admin: terima, sebagian, lunas, ditolak | F3 | ○ |
+| D3 | Bukti pesanan (ringkasan atau PDF sederhana) yang bisa dibagikan | F3 | ○ |
+| D4 | Pencatatan refund atau kredit toko secara manual | F3 | ○ |
+| D5 | DP dan pelunasan untuk barang mahal, dicatat sebagai beberapa pembayaran | F3 | ○ |
 
 ### E. Pemenuhan pesanan (fulfillment)
 | ID | Fitur | Fase | Desain |
 |---|---|---|---|
 | E1 | Serah terima langsung di area Alam Sutera, atau kurir pilihan pembeli yang diatur manual | F3 | ○ |
 | E2 | Notifikasi status lewat WhatsApp templat (admin kirim sekali tap) | F3 | ○ |
-| E3 | Ongkir otomatis (agregator kurir) | F4 | ○ |
+| E3 | Ongkir otomatis (agregator kurir), opsional | F4 | ○ |
 | E4 | Resi dan pelacakan pengiriman | F4 | ○ |
 | E5 | Notifikasi WhatsApp otomatis (WhatsApp Business API) | F4 | ○ |
 | E6 | Kurir instan Jabodetabek | F4 | ○ |
@@ -189,25 +203,39 @@ Kolom "Desain": ✔ sudah ada di canvas, ○ belum (harus dirancang dan disetuju
 | G11 | Broadcast WhatsApp atau email ke pelanggan yang setuju | F5 | ○ |
 | G12 | Blog dan landing SEO | F5 | ○ |
 
-### H. Admin
+### L. Promosi dan harga
 | ID | Fitur | Fase | Desain |
 |---|---|---|---|
-| H1 | Login (magic link, Supabase Auth) | F1 | ○ |
-| H2 | CRUD produk, status, harga, varian | F1 | ○ |
-| H3 | Uploader banyak foto (kamera HP, urutan, kompresi di klien) | F1 | ○ |
-| H4 | CRUD brand dan kategori | F1 | ○ |
-| H5 | Aksi massal (sembunyikan, tandai habis) | F1 | ○ |
+| L1 | Harga promo produk berjadwal (mulai dan selesai), tampil sebagai coret dan badge | F2 | ○ |
+| L2 | Promo fee: gratis atau potongan fee jastip dengan syarat belanja minimum, dihitung di ringkasan Titipan | F2 | ✔ (banner) |
+| L3 | Badge otomatis (New, Last call, Restock, Under 1.5jt) dan badge manual | F2 | ✔ |
+| L4 | Kode promo yang dimasukkan pembeli di Titipan dan divalidasi | F3 | ○ |
+| L5 | Koleksi kampanye berjadwal (mis. Mega Sale, Bag Edit) | F2 | ○ |
+| L6 | Bundle (beli dua, potongan) | F4 | ○ |
+
+### H. Admin (spesifikasi lengkap di [ADMIN.md](./ADMIN.md))
+| ID | Fitur | Fase | Desain |
+|---|---|---|---|
+| H1 | Login (magic link, Supabase Auth) dan sesi aman | F1 | ○ |
+| H2 | CRUD produk: info, harga, status, varian, foto, tag, jadwal terbit | F1 | ○ |
+| H3 | Uploader banyak foto (kamera HP, urutan, kompresi di klien, penanda ring) | F1 | ○ |
+| H4 | CRUD brand, kategori, tag | F1 | ○ |
+| H5 | Aksi massal: sembunyikan, tandai habis, ubah kategori, ubah harga | F1 | ○ |
 | H6 | Impor sekali dari Google Sheet lama dengan laporan foto gagal | F1 | ○ |
-| H7 | Editor modul marketing dengan pratinjau dan jadwal | F2 | ○ |
-| H8 | Alat penanda ring di foto | F2 | ○ |
-| H9 | Pengaturan: handle sosial, nomor WhatsApp, template pesan | F2 | ✔ (sebagian) |
-| H10 | Dashboard ringkas: produk live, klik WhatsApp, kanal | F2 | ○ |
-| H11 | Inbox pesanan dan alur status | F3 | ○ |
-| H12 | Verifikasi pembayaran | F3 | ○ |
-| H13 | Manajemen batch dan stok | F3 | ○ |
-| H14 | Audit log (siapa mengubah apa) | F3 | ○ |
-| H15 | Peran multi-admin (owner, editor, kasir) | F4 | ○ |
-| H16 | Laporan dan analitik penjualan | F4 | ○ |
+| H7 | Duplikat produk dan "tambah cepat" dari HP (foto, merek, harga, selesai) | F1 | ○ |
+| H8 | Impor dan ekspor CSV untuk update katalog massal | F1 | ○ |
+| H9 | Editor modul marketing dengan pratinjau dan jadwal (announcement, hero, banner, highlight, `/bio`) | F2 | ○ |
+| H10 | Alat penanda ring di foto | F2 | ○ |
+| H11 | Pengaturan: handle sosial, nomor WhatsApp, info toko, template pesan | F2 | ✔ (sebagian) |
+| H12 | Dashboard ringkas: produk live, klik WhatsApp, kanal, produk diminati | F2 | ○ |
+| H13 | Editor FAQ, halaman statis, poin kepercayaan | F2 | ○ |
+| H14 | Editor koleksi dan promosi (harga promo, promo fee, badge) | F2 | ○ |
+| H15 | Inbox pesanan dan alur status | F3 | ○ |
+| H16 | Pencatatan pembayaran | F3 | ○ |
+| H17 | Manajemen batch dan stok per ukuran | F3 | ○ |
+| H18 | Audit log (siapa mengubah apa) | F3 | ○ |
+| H19 | Peran multi-admin (owner, editor, kasir) dan undangan | F4 | ○ |
+| H20 | Laporan dan analitik penjualan | F4 | ○ |
 
 ### I. Platform dan kualitas
 | ID | Fitur | Fase | Desain |
@@ -235,7 +263,7 @@ Ukuran dipakai sebagai perbandingan relatif (S < M < L < XL), bukan janji tangga
 **Isi:**
 - Skema dan RLS, impor Sheet, foto dipindah ke storage sendiri (H6).
 - Publik: beranda, katalog + filter + sort + pencarian dasar, halaman produk, Titipan, favorit lokal, SEO (A1–A6, B1–B5, C1–C4).
-- Admin dasar: login, CRUD produk, uploader, brand, kategori, aksi massal (H1–H5).
+- Admin: login, CRUD produk, uploader, brand, kategori, tag, aksi massal, duplikat dan tambah cepat, impor dan ekspor CSV (H1–H5, H7, H8).
 - Pemantauan error dan analytics ringan (I3).
 - Hardening dan cutover: uji a11y, redirect domain, arsip v1.
 **Selesai bila:**
@@ -247,17 +275,17 @@ Ukuran dipakai sebagai perbandingan relatif (S < M < L < XL), bukan janji tangga
 
 ### F2 · Marketing dan pertumbuhan (M–L)
 **Tujuan:** setiap kampanye di IG atau TikTok punya tempat mendarat dan bisa diukur, tanpa developer.
-**Isi:** modul marketing dan editornya (G1–G3, H7), `/bio` (G4), kartu share (G5, B7), link kampanye UTM (G6), ajakan WhatsApp channel (G7), pengaturan sosial (H9), search overlay (A7), brand dan koleksi (A8–A9), terakhir dilihat (A10), status stok (B6), penanda ring (B8, H8), dashboard ringkas (H10), filter ukuran terstruktur (A11).
-**Selesai bila:** admin membuat kampanye lengkap (banner, hero slide, `/bio`, link UTM) tanpa developer, dan klik WhatsApp per kanal terlihat di dashboard.
+**Isi:** modul marketing dan editornya (G1–G3, H9), `/bio` (G4), kartu share (G5, B7), link kampanye UTM (G6), ajakan WhatsApp channel (G7), promosi dan harga (L1–L3, L5, H14), pengaturan (H11), FAQ dan halaman statis (H13), search overlay (A7), brand dan koleksi (A8–A9), terakhir dilihat (A10), status stok (B6), penanda ring (B8, H10), dashboard ringkas (H12), filter ukuran terstruktur (A11).
+**Selesai bila:** admin membuat kampanye lengkap (banner, hero slide, harga promo, `/bio`, link UTM) tanpa developer, dan klik WhatsApp per kanal terlihat di dashboard.
 **Ketergantungan:** F1 selesai. Data tambahan: `image_annotations`, `marketing_modules`, `settings`, `batches` (sebagian).
 
 ### F3 · Semi-commerce (XL) — inti dari tujuan baru
 **Tujuan:** pesanan dicatat dan bisa dilacak, tetapi konfirmasi tetap manusia.
 **Isi:**
 - Pesanan tersimpan, nomor order, halaman status, ubah atau batalkan (C5–C9).
-- Batch dan pre-order (C10, H13), stok per ukuran (B9).
-- Pembayaran manual: instruksi transfer, bukti bayar, verifikasi (D1–D2, H12).
-- Inbox pesanan untuk admin dengan alur status (H11), audit log (H14).
+- Batch dan pre-order (C10, H17), stok per ukuran (B9).
+- Pembayaran dikelola pemilik: instruksi bayar, bukti bayar, pencatatan, DP dan pelunasan, refund manual, bukti pesanan (D1–D5, H16).
+- Inbox pesanan untuk admin dengan alur status (H15), audit log (H18), kode promo (L4).
 - Pemenuhan: serah terima langsung dan kurir yang diatur manual, notifikasi WhatsApp templat (E1–E2).
 - Cek pesanan tanpa kata sandi (K2), notifikasi restock (G8), panduan ukuran (B10).
 - Keamanan dan privasi: batas laju, cadangan database, kebijakan privasi (I4–I6).
@@ -267,11 +295,11 @@ Ukuran dipakai sebagai perbandingan relatif (S < M < L < XL), bukan janji tangga
 - Tidak ada pesanan yang hilang jika WhatsApp gagal terbuka.
 **Risiko:** menyimpan data pribadi (nama, nomor, alamat) membawa kewajiban perlindungan data. Perlu kebijakan privasi yang tepat dan sebaiknya ditinjau ahli hukum sebelum rilis.
 
-### F4 · Commerce penuh (XL)
-**Tujuan:** pengalaman setara e-commerce besar: akun, bayar online, ongkir, ulasan.
-**Isi:** akun pelanggan dan riwayat (K3, K4), payment gateway dan invoice (D3–D6), ongkir dan resi (E3–E6), WhatsApp otomatis (E5), voucher (C12), pesan ulang (C11), ulasan terverifikasi dan testimoni (B11, G9), pixel iklan dengan persetujuan cookie (G10), peran multi-admin (H15), laporan penjualan (H16).
-**Selesai bila:** pesanan bisa berjalan dari kirim sampai selesai tanpa pesan manual, kecuali konfirmasi stok.
-**Catatan:** fase ini mengubah batasan di CLAUDE.md. Lihat bagian 11.
+### F4 · Pelanggan dan operasional lanjutan (L–XL)
+**Tujuan:** pengalaman pelanggan setara e-commerce besar tanpa mengambil alih pembayaran: akun, ulasan, ongkir, dan tim.
+**Isi:** akun pelanggan dan riwayat (K3, K4), pesan ulang (C11), ulasan terverifikasi dan testimoni (B11, G9), ongkir dan resi (E3, E4, E6, opsional), notifikasi WhatsApp otomatis (E5, opsional), bundle (L6), pixel iklan dengan persetujuan cookie (G10), peran multi-admin (H19), laporan penjualan (H20).
+**Selesai bila:** pelanggan langganan bisa melihat riwayat dan memesan ulang tanpa mengisi ulang data, dan tim lebih dari satu orang bisa bekerja dengan peran berbeda.
+**Catatan:** akun pelanggan mengubah batasan di CLAUDE.md. Lihat bagian 11.
 
 ### F5 · Skala (terbuka)
 Segmentasi dan loyalitas (K5, K6), broadcast (G11), blog dan SEO (G12), rekomendasi berbasis perilaku (A12), PWA (I7), multi-penjual (I8). Diprioritaskan berdasarkan data dari F2–F4.
@@ -321,34 +349,36 @@ Urutan F2 dan F3 bisa ditukar kalau pesanan tercatat lebih mendesak daripada mar
 | **Asumsi:** harga dan stok final selalu dikonfirmasi admin | Menjadi dasar alur status di bagian 5.2 |
 | **Asumsi:** pengiriman awalnya diatur manual | Ongkir otomatis baru di F4 |
 
-## 11. Keputusan scope yang perlu persetujuan pemilik
+## 11. Keputusan scope
 
-`CLAUDE.md` saat ini menyebut: *"Tidak ada payment gateway dan tidak ada akun pelanggan di v2."* Tujuan baru (semi e-commerce profesional) menuntut keduanya pada akhirnya. Usulan:
-
-- **v2 = F0 sampai F3.** Pesanan tercatat, status bisa dilacak, pembayaran manual. Tanpa akun dan tanpa payment gateway.
-- **v3 = F4.** Akun, payment gateway, ongkir otomatis, ulasan.
-- `CLAUDE.md` dan bagian "Bukan tujuan" diperbarui setelah pemilik menyetujui pembagian ini.
+| Keputusan | Status |
+|---|---|
+| Payment gateway | **Diputuskan pemilik: tidak dibangun, tidak sekarang dan tidak nanti.** Pembayaran dikelola pemilik (transfer atau QRIS) dan dicatat manual di sistem |
+| Akun pelanggan | Ditunda ke F4. `CLAUDE.md` saat ini menyebut "tidak ada akun pelanggan di v2", konsisten dengan v2 = F0–F3 |
+| Pembagian versi | v2 = F0–F3. F4 dan F5 dianggap lanjutan dan hanya dimulai bila dibutuhkan |
+| Ongkir otomatis, WhatsApp Business API | Opsional di F4, dinilai berdasarkan volume pesanan |
 
 ## 12. Bukan tujuan (v2, F0–F3)
 
-- Payment gateway, ongkir otomatis, akun pelanggan, dan WhatsApp Business API (semuanya F4).
+- **Payment gateway: dibatalkan permanen.** Pembayaran dikelola pemilik secara manual.
+- Ongkir otomatis, akun pelanggan, dan WhatsApp Business API (semuanya F4 dan opsional).
 - Aplikasi mobile native.
 - Multi-bahasa (UI Indonesia dengan label komersial berbahasa Inggris, lihat DESIGN.md).
 - Marketplace multi-penjual (disiapkan di skema, tidak dibangun sampai F5).
 
 ## 13. Pertanyaan terbuka
 
-Jawaban awal saya tulis sebagai usulan. Konfirmasi dari pemilik diperlukan.
+Jawaban awal saya tulis sebagai usulan. Konfirmasi dari pemilik diperlukan sebelum fase terkait dibangun.
 
-| # | Pertanyaan | Usulan |
-|---|---|---|
-| 1 | Setuju pembagian v2 = F0–F3 dan v3 = F4 (bagian 11)? | Setuju |
-| 2 | Nama domain final, dan apakah `jastippremium.netlify.app` perlu redirect? | Redirect 301 ke domain baru |
-| 3 | Stok per ukuran berupa angka, atau cukup tersedia atau habis? | Mulai dari tersedia atau habis (F1), angka di F3 |
-| 4 | Pembayaran manual di F3: transfer bank, QRIS statis, atau keduanya? | Transfer bank dan QRIS statis |
-| 5 | Pengiriman: hanya serah terima di Alam Sutera, atau juga kirim ke alamat pembeli? | Keduanya, dengan kurir yang diatur manual di F3 |
-| 6 | Apakah ada batas waktu bayar setelah stok dikonfirmasi? | 24 jam, bisa diatur admin |
-| 7 | Siapa saja admin awal, dan apakah perlu peran berbeda sebelum F4? | Dua peran dulu: owner dan editor |
-| 8 | Analytics: Vercel Analytics saja, atau PostHog/GA juga? | Vercel Analytics di F1, tambah sesuai kebutuhan di F2 |
-| 9 | Handle Instagram dan TikTok yang asli | Menunggu pemilik |
-| 10 | Apakah pembeli perlu mengisi alamat lengkap di web, atau cukup nama dan nomor WhatsApp? | Nama dan nomor WhatsApp dulu, alamat hanya jika pengiriman |
+| # | Pertanyaan | Usulan | Dibutuhkan sebelum |
+|---|---|---|---|
+| 1 | Nama domain final, dan apakah `jastippremium.netlify.app` perlu redirect? | Redirect 301 ke domain baru | F1 cutover |
+| 2 | Stok per ukuran berupa angka, atau cukup tersedia atau habis? | Tersedia atau habis di F1, angka di F3 | F1 skema |
+| 3 | Metode bayar yang ditampilkan: transfer bank, QRIS statis, atau keduanya? | Keduanya, rekening dan QRIS diatur di Settings | F3 |
+| 4 | Pengiriman: hanya serah terima di Alam Sutera, atau juga kirim ke alamat pembeli? | Keduanya, kurir diatur manual | F3 |
+| 5 | Batas waktu bayar setelah stok dikonfirmasi? | 24 jam, bisa diatur admin | F3 |
+| 6 | Siapa admin awal, dan perlu peran berbeda? | Dua peran dulu: owner dan editor | F1 |
+| 7 | Analytics: Vercel Analytics saja, atau PostHog/GA juga? | Vercel Analytics di F1, event sendiri di F2 (lihat ANALYTICS.md) | F1 |
+| 8 | Handle Instagram dan TikTok yang asli | Menunggu pemilik | F2 |
+| 9 | Data pembeli yang dikumpulkan di F3: nama dan nomor saja, atau juga alamat? | Nama dan nomor WhatsApp, alamat hanya bila pengiriman | F3 |
+| 10 | Apakah promo fee berlaku otomatis di ringkasan Titipan, atau hanya ditampilkan dan diterapkan admin saat konfirmasi? | Otomatis di ringkasan, final dikonfirmasi admin | F2 |

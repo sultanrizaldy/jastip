@@ -1,21 +1,140 @@
 # Roadmap
 
-> Sumber utama: [PRD.md](./PRD.md) bagian 6 (pemetaan fitur) dan bagian 7 (fase). Tabel ini hanya ringkasan urutan kerja.
-> Ukuran adalah perbandingan relatif (S < M < L < XL), bukan janji tanggal.
+> Status: **v0.3**. Sumber utama: [PRD.md](./PRD.md) bagian 6 (pemetaan fitur) dan bagian 7 (fase). Dokumen ini memecah fase menjadi urutan kerja yang bisa dieksekusi.
+> Ukuran adalah perbandingan relatif (S < M < L < XL), **bukan janji tanggal**.
+> **Tidak ada payment gateway di fase mana pun.** Pembayaran dikelola pemilik (transfer atau QRIS) dan dicatat manual.
+
+## 1. Ringkasan fase
 
 | Fase | Ukuran | Isi | Kriteria selesai |
 |---|---|---|---|
 | **F0 Fondasi** | S | Scaffold Next.js, TypeScript strict, Tailwind v4 + token dari DESIGN.md, lint, CI, proyek Supabase, migrasi awal, deploy preview. File lama ke `legacy/` | `main` otomatis terdeploy, CI hijau |
-| **F1 Katalog dan Titipan** | L | Skema + RLS, impor Sheet, beranda, katalog + filter + pencarian dasar, halaman produk, Titipan ke WhatsApp, favorit lokal, SEO, admin dasar (login, CRUD, uploader, aksi massal), cutover | Lighthouse mobile ≥ 90, filter bisa dibagikan, admin tambah produk dari HP < 2 menit, alur ≤ 3 tap teruji, domain utama menuju v2. **Rilis pertama, menggantikan v1** |
-| **F2 Marketing dan pertumbuhan** | M–L | Modul marketing + editor, `/bio`, kartu share, link UTM, search overlay, brand dan koleksi, status stok, penanda ring, dashboard ringkas | Admin membuat kampanye lengkap tanpa developer, klik WhatsApp per kanal terlihat |
-| **F3 Semi-commerce** | XL | Pesanan tercatat, nomor order, halaman status, batch dan pre-order, pembayaran manual, inbox pesanan, audit log, notifikasi WhatsApp templat, privasi | Pembeli melihat status tanpa bertanya, admin memproses dari inbox, tidak ada pesanan hilang |
-| **F4 Commerce penuh** | XL | Akun pelanggan, payment gateway, ongkir dan resi, WhatsApp otomatis, voucher, ulasan terverifikasi, peran multi-admin, laporan | Pesanan berjalan tanpa pesan manual, kecuali konfirmasi stok |
+| **F1 Katalog dan Titipan** | L | Skema + RLS, impor Sheet, beranda, katalog + filter + pencarian dasar, halaman produk, Titipan ke WhatsApp, favorit lokal, SEO, admin dasar (login, CRUD, uploader, aksi massal, impor/ekspor CSV), cutover | Lighthouse mobile ≥ 90, filter bisa dibagikan, admin tambah produk dari HP < 2 menit, alur ≤ 3 tap teruji, domain utama menuju v2. **Rilis pertama, menggantikan v1** |
+| **F2 Marketing dan pertumbuhan** | M–L | Modul marketing + editor, `/bio`, kartu share, link UTM, promosi dan harga, search overlay, brand dan koleksi, status stok, penanda ring, dashboard ringkas | Admin membuat kampanye lengkap tanpa developer, klik WhatsApp per kanal terlihat |
+| **F3 Semi-commerce** | XL | Pesanan tercatat, nomor order, halaman status, batch dan pre-order, pembayaran manual dicatat, inbox pesanan, audit log, notifikasi WhatsApp templat, privasi | Pembeli melihat status tanpa bertanya, admin memproses dari inbox, tidak ada pesanan hilang |
+| **F4 Pelanggan dan operasional lanjutan** | L–XL | Akun pelanggan, riwayat dan pesan ulang, ulasan terverifikasi, ongkir dan resi (opsional), WhatsApp otomatis (opsional), peran multi-admin, laporan | Pelanggan langganan memesan ulang tanpa isi ulang data, tim bekerja dengan peran berbeda |
 | **F5 Skala** | terbuka | Segmentasi, loyalitas, broadcast, blog, rekomendasi, PWA, multi-penjual | Berdasarkan data F2–F4 |
 
-## Aturan kerja
+**v2 = F0–F3.** F4 dan F5 dianggap v3 dan perlu pembaruan `CLAUDE.md` (akun pelanggan) sebelum dimulai.
 
-- Satu fase, satu hasil yang bisa dirilis dan diukur. Fase berikutnya dimulai setelah kriteria selesai fase sebelumnya terpenuhi.
-- Layar yang belum didesain (kolom "Desain" di PRD bagian 6) dirancang di canvas dan disetujui pemilik sebelum dibangun.
-- Skema database berubah hanya lewat migrasi dan pembaruan `DATA_MODEL.md`.
-- Urutan F2 dan F3 bisa ditukar bila pesanan tercatat lebih mendesak daripada marketing.
-- v2 = F0–F3. F4 dianggap v3 dan memerlukan pembaruan `CLAUDE.md` (lihat PRD bagian 11).
+## 2. Aturan kerja
+
+1. Satu fase, satu hasil yang bisa dirilis dan diukur. Fase berikutnya dimulai setelah kriteria selesai fase sebelumnya terpenuhi.
+2. **Desain dulu.** Layar yang belum didesain (kolom "Desain" di PRD bagian 6) dirancang di canvas dan **disetujui pemilik** sebelum dibangun. Ini aturan tetap di `CLAUDE.md`.
+3. Skema database berubah hanya lewat migrasi dan pembaruan [DATA_MODEL.md](./DATA_MODEL.md).
+4. Setiap PR kecil dan terfokus, lulus `typecheck`, `lint`, `test`, dan memenuhi definisi selesai di [TESTING.md](./TESTING.md) bagian 10.
+5. Pemilik yang merge. Claude hanya push ke branch kerja dan membuka PR.
+6. Urutan F2 dan F3 bisa ditukar bila pesanan tercatat lebih mendesak daripada marketing.
+
+## 3. Rincian kerja
+
+Kode epik: **E{fase}.{nomor}**. Ketergantungan ditulis di kolom terakhir. "Desain" menunjukkan apakah layarnya sudah ada di canvas (✔) atau harus dirancang dan disetujui dulu (○).
+
+### F0 · Fondasi
+
+| Epik | Pekerjaan | Dokumen | Desain | Bergantung pada |
+|---|---|---|---|---|
+| E0.1 | Pindahkan file lama ke `legacy/`, tanpa mengubah perilakunya | MIGRATION | n/a | – |
+| E0.2 | Scaffold Next.js (App Router), TypeScript strict, pnpm, ESLint, Prettier | ARCHITECTURE §5 | n/a | E0.1 |
+| E0.3 | Tailwind v4 + blok `@theme` dari DESIGN.md, font (Cormorant, Hanken Grotesk, Reenie Beanie) lewat `next/font` | DESIGN §2–3 | ✔ | E0.2 |
+| E0.4 | Proyek Supabase (staging dan produksi), CLI, `supabase/migrations`, `seed.sql`, `db:types` | DATA_MODEL, DEPLOYMENT | n/a | E0.2 |
+| E0.5 | CI GitHub Actions: typecheck, lint, test, build, pemindaian rahasia | TESTING §9 | n/a | E0.2 |
+| E0.6 | Vercel: preview per PR, produksi dari `main`, variabel lingkungan | DEPLOYMENT | n/a | E0.2, E0.4 |
+| E0.7 | Header keamanan dan CSP dasar, `.env.example` | SECURITY §7, §10 | n/a | E0.2 |
+| E0.8 | Sentry dan Vercel Analytics | ARCHITECTURE | n/a | E0.6 |
+
+**Selesai bila:** `main` otomatis terdeploy, CI hijau, halaman kosong memakai token desain.
+
+### F1 · Katalog dan Titipan
+
+| Epik | Pekerjaan | Dokumen | Desain | Bergantung pada |
+|---|---|---|---|---|
+| E1.1 | Migrasi 0001–0007: admins, taxonomy, products, varian, gambar, settings, `import_runs`, view publik, RLS, trigger | DATA_MODEL §4–9 | n/a | F0 |
+| E1.2 | Uji RLS otomatis di CI | TESTING §3.2 | n/a | E1.1 |
+| E1.3 | Pustaka dasar: `lib/format.ts`, `lib/pricing.ts`, `lib/whatsapp.ts`, skema Zod, `lib/queries/*` | ARCHITECTURE §5–6 | n/a | E1.1 |
+| E1.4 | Komponen dasar: tombol, chip, input, kartu produk, tag diskon, polaroid, stiker, skeleton | DESIGN §4 | ✔ | E0.3 |
+| E1.5 | Layout publik: header, footer, menu, announcement bar | DESIGN §5 | ✔ | E1.4 |
+| E1.6 | Beranda (versi F1: hero statis dari data, rak produk, kategori, FAQ, "Follow along") | DESIGN §5 | ✔ | E1.3, E1.5 |
+| E1.7 | Katalog: filter, sort, pencarian dasar, filter di URL, paginasi/infinite | DESIGN §5 | ✔ | E1.3, E1.5 |
+| E1.8 | Halaman produk: galeri, rincian harga, ukuran, Share, produk serupa | DESIGN §5 | ✔ | E1.3, E1.5 |
+| E1.9 | Titipan: Zustand + persist, drawer/sheet, pesan WhatsApp, layar "WhatsApp tidak terbuka?" | ORDERS §2 | ✔ | E1.4 |
+| E1.10 | Favorit lokal dan halaman Saved | PRD C/A | ○ | E1.4 |
+| E1.11 | SEO: metadata, JSON-LD, sitemap, robots, OG default, redirect slug | SEO | n/a | E1.8 |
+| E1.12 | Admin: login magic link, layout, daftar produk, filter tersimpan | ADMIN §4, §6 | ○ | E1.1 |
+| E1.13 | Admin: tambah cepat dan editor produk, unggah foto + pipeline gambar | ADMIN §6 | ○ | E1.12 |
+| E1.14 | Admin: brand, kategori, tag, aksi massal dengan pratinjau dan undo | ADMIN §6 | ○ | E1.12 |
+| E1.15 | Admin: impor dan ekspor CSV | ADMIN §6 | ○ | E1.13 |
+| E1.16 | Skrip `import:sheet` dan laporan, impor ke staging | MIGRATION | n/a | E1.1 |
+| E1.17 | Halaman 404, error, loading, kosong, habis stok | DESIGN §5.8 | ✔ | E1.4 |
+| E1.18 | Analytics ringan (event dasar) dan kebijakan privasi/Syarat awal | ANALYTICS, SECURITY §9 | ○ | E1.6 |
+| E1.19 | Hardening: uji a11y, Lighthouse CI, uji in-app browser IG/TikTok, anggaran bundel | TESTING | n/a | semua |
+| E1.20 | Cutover: impor produksi, redirect, arsip v1 | MIGRATION §10 | n/a | E1.19 |
+
+**Selesai bila:** semua kriteria F1 di PRD bagian 7 terpenuhi. Rilis ini menggantikan v1.
+
+### F2 · Marketing dan pertumbuhan
+
+| Epik | Pekerjaan | Dokumen | Desain | Bergantung pada |
+|---|---|---|---|---|
+| E2.1 | Migrasi 0101–0105: koleksi, batch, modul marketing, promosi, `events`, `daily_stats`, `utm_links`, FAQ, halaman statis | DATA_MODEL | n/a | F1 |
+| E2.2 | Konten berjadwal (`revalidate: 60`, `revalidateTag`) dan fungsi "tayang pada waktu T" | ARCHITECTURE §7 | n/a | E2.1 |
+| E2.3 | Modul beranda: announcement, hero (template A/B/C), banner, highlight | MARKETING §3 | ✔ | E2.2 |
+| E2.4 | Editor marketing di admin + pratinjau + penjadwalan | ADMIN §7 | ○ | E2.3 |
+| E2.5 | `/bio` dan editor tombol | MARKETING §3 | ✔ | E2.2 |
+| E2.6 | Link kampanye `/go/{kode}`, UTM, baris "Source" di pesan WhatsApp | MARKETING, ANALYTICS | ○ | E2.1 |
+| E2.7 | Kartu share dengan `next/og` (story, feed, preview link) | MARKETING §3 | ✔ | E1.8 |
+| E2.8 | Promosi dan harga efektif, label otomatis, "Last call" | MARKETING §4 | ○ | E2.1 |
+| E2.9 | Koleksi sebagai kampanye, halaman brand, halaman koleksi | MARKETING §6 | ○ | E2.1 |
+| E2.10 | Search overlay (FTS + pg_trgm, saran, terpopuler) | PRD A7 | ○ | E1.7 |
+| E2.11 | Status stok per produk dan varian, "Notify me" | PRD B6 | ✔ | E2.1 |
+| E2.12 | Penanda ring di editor foto dan render di publik | ADMIN §6, DESIGN | ✔ | E1.13 |
+| E2.13 | Pengaturan (WhatsApp, sosial, info toko), FAQ dan halaman statis | ADMIN §11 | ○ | E2.1 |
+| E2.14 | Dashboard ringkas (klik per kanal, produk terpopuler) | ADMIN §5, ANALYTICS | ○ | E2.6 |
+| E2.15 | Filter ukuran terstruktur dan "terakhir dilihat" | PRD A11, A10 | ○ | E2.1 |
+
+**Selesai bila:** admin membuat kampanye lengkap tanpa developer dan klik WhatsApp per kanal terlihat.
+
+### F3 · Semi-commerce
+
+| Epik | Pekerjaan | Dokumen | Desain | Bergantung pada |
+|---|---|---|---|---|
+| E3.1 | Migrasi 0201–0205: customers, orders, order_items, order_events, payments, promo_codes, restock_requests, notification_log, audit_log | DATA_MODEL | n/a | F2 |
+| E3.2 | `estimate_cart`, `next_order_number`, trigger transisi status, uji | ORDERS §3–4 | n/a | E3.1 |
+| E3.3 | `createOrder` (server action): validasi, batas laju, idempotensi, snapshot | ORDERS §3, SECURITY §8 | n/a | E3.2 |
+| E3.4 | Alur Titipan versi F3: data pembeli, persetujuan, pesan WhatsApp dengan nomor order | ORDERS §3 | ○ | E3.3 |
+| E3.5 | Halaman status pesanan (`public_token`), ubah dan batalkan | ORDERS §3 | ○ | E3.3 |
+| E3.6 | Inbox pesanan admin, detail, konfirmasi stok dan harga per barang | ADMIN §10, ORDERS §4–5 | ○ | E3.3 |
+| E3.7 | Pembayaran dikelola pemilik: instruksi, unggah bukti, verifikasi, DP, pelunasan, refund manual | ORDERS §6 | ○ | E3.6 |
+| E3.8 | Batch dan pre-order, daftar belanja | ORDERS §8 | ○ | E3.6 |
+| E3.9 | Pemenuhan: serah terima dan kurir manual, templat WhatsApp satu ketukan, `notification_log` | ORDERS §7, §10 | ○ | E3.6 |
+| E3.10 | Kode promo | ORDERS §9 | ○ | E3.3 |
+| E3.11 | Audit log dan layar riwayat | ADMIN §12 | ○ | E3.1 |
+| E3.12 | Cek pesanan tanpa kata sandi, notifikasi restock, panduan ukuran | PRD K2, G8, B10 | ○ | E3.5 |
+| E3.13 | Privasi: kebijakan, persetujuan, anonimkan pelanggan, retensi otomatis | SECURITY §9 | ○ | E3.1 |
+| E3.14 | PITR, latihan pemulihan, uji beban, tinjauan hukum | SECURITY §12, TESTING §6 | n/a | E3.13 |
+
+**Selesai bila:** pembeli melihat status tanpa bertanya, admin memproses dari inbox, tidak ada pesanan hilang bila WhatsApp gagal terbuka.
+
+### F4 dan F5
+
+Tidak dipecah sekarang. Akan dirinci setelah F3 berjalan dan data nyata tersedia. Daftar fitur dan keterkaitannya ada di PRD bagian 6 dan 7.
+
+## 4. Jalur kritis dan risiko
+
+| Risiko | Dampak | Penanganan |
+|---|---|---|
+| Layar admin belum didesain | Menahan E1.12–E1.15 | Rancang layar admin di canvas **sebelum** F1 dimulai. Ini keputusan pertama setelah F0 |
+| Foto lama di URL eksternal hilang | Produk tanpa foto saat impor | Laporan impor, `--retry-images`, unggah manual |
+| In-app browser IG/TikTok menahan link | Pembeli tidak sampai ke WhatsApp | Layar "WhatsApp tidak terbuka?", uji manual di perangkat |
+| Anggaran JS 150 KB terlampaui | Lighthouse turun | Server Component dulu, CSS untuk animasi, pantau di CI |
+| Data pribadi mulai disimpan di F3 | Kewajiban perlindungan data | Tinjauan hukum sebelum rilis F3 |
+| Satu orang mengelola semuanya | Kelelahan dan antrean pesanan | Alat admin cepat dari HP, batch, templat WhatsApp |
+
+## 5. Pertanyaan yang menahan eksekusi
+
+Daftar lengkap ada di PRD bagian 13. Yang berpengaruh pada F0–F1:
+
+1. Konfirmasi pemetaan kategori impor (Shoes→Sneakers, Slipper→Slippers, Bag→Bags, Shirt→Baju, Wallet→Dompet).
+2. Domain produksi dan proyek Supabase/Vercel (akun siapa yang membuat).
+3. Handle Instagram dan TikTok (sementara `@handle.kamu`, berlabel contoh).
+4. Persetujuan desain layar admin (belum didesain).
