@@ -24,7 +24,7 @@ const BRANDS: Brand[] = [
   ["charles-keith", "Charles & Keith", true],
   ["skechers", "Skechers", false],
 ].map(([slug, name, isFeatured], i) => ({
-  id: `b${i + 1}`,
+  id: `00000000-0000-4000-8000-0000000b000${i + 1}`,
   name: name as string,
   slug: slug as string,
   logoPath: null,
@@ -37,7 +37,7 @@ const CATEGORIES: Category[] = [
   ["slippers", "Slippers"],
   ["bags", "Bags"],
 ].map(([slug, name], i) => ({
-  id: `c${i + 1}`,
+  id: `00000000-0000-4000-8000-0000000c000${i + 1}`,
   name: name as string,
   slug: slug as string,
   parentId: null,

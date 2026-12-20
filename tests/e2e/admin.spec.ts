@@ -38,3 +38,40 @@ test("admin pages are noindex", async ({ request }) => {
   const res = await request.get("/admin/produk");
   expect(res.headers()["x-robots-tag"]).toContain("noindex");
 });
+
+for (const path of ["/admin/produk/baru", "/admin/produk/00000000-0000-4000-8000-000000000001"]) {
+  test(`${path} editor is a11y clean without horizontal overflow`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(await noOverflow(page)).toBe(true);
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations).toEqual([]);
+  });
+}
+
+test("new product: selling price follows the suggestion until edited, preview stays in sync", async ({
+  page,
+}) => {
+  await page.goto("/admin/produk/baru");
+  await page.getByLabel("Harga toko (label)").fill("1700000");
+  await page.getByLabel("Harga setelah diskon toko").fill("510000");
+  await expect(page.getByLabel("Harga jual")).toHaveValue("610000");
+  await expect(page.getByText("Saran: Rp610.000")).toBeVisible();
+  await expect(
+    page.getByRole("complementary", { name: "Pratinjau" }).getByText("Rp610.000").last(),
+  ).toBeVisible();
+  await page.getByLabel("Harga jual").fill("700000");
+  await page.getByLabel("Fee jastip").fill("150000");
+  await expect(page.getByLabel("Harga jual")).toHaveValue("700000");
+});
+
+test("saving in sample mode explains why nothing is stored and keeps the form", async ({
+  page,
+}) => {
+  await page.goto("/admin/produk/baru");
+  await page.getByLabel("Nama produk").fill("Contoh");
+  await page.getByLabel("Harga toko (label)").fill("1000000");
+  await page.getByRole("button", { name: "Simpan draf" }).click();
+  await expect(page.getByText(/Mode contoh/).first()).toBeVisible();
+  await expect(page.getByLabel("Nama produk")).toHaveValue("Contoh");
+});

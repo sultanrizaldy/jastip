@@ -1,5 +1,5 @@
 import "server-only";
-import { fixtureAdminRows, fixturesEnabled } from "@/lib/fixtures";
+import { fixtureAdminRows, fixtureCatalog, fixturesEnabled } from "@/lib/fixtures";
 import { createServerSupabase } from "@/lib/supabase/server";
 import {
   ADMIN_PAGE_SIZE,
@@ -165,4 +165,125 @@ export async function getCatalogHealth(): Promise<CatalogHealth> {
     .select("product_id", { count: "exact", head: true });
   const all = await count();
   return { live, draft, soldOut, noPhoto: Math.max(0, all - (withPhoto ?? 0)) };
+}
+
+export interface AdminProductDetail {
+  id: string;
+  slug: string;
+  brandId: string;
+  categoryId: string;
+  name: string;
+  color: string | null;
+  description: string | null;
+  storePrice: number;
+  storeSalePrice: number | null;
+  fee: number;
+  sellingPrice: number;
+  ecommercePrice: number | null;
+  ecommerceUrl: string | null;
+  status: ProductStatus;
+  publishedAt: string | null;
+  isFeatured: boolean;
+  sourceUrl: string | null;
+  adminNote: string | null;
+  updatedAt: string;
+  variants: { sizeLabel: string; state: "in_stock" | "limited" | "out" }[];
+  images: {
+    id: string;
+    path: string;
+    alt: string | null;
+    handNote: string | null;
+    ring: { x: number; y: number; w: number; h: number } | null;
+  }[];
+}
+
+export async function getAdminProduct(id: string): Promise<AdminProductDetail | null> {
+  if (fixturesEnabled()) {
+    const p = fixtureCatalog.find((x) => x.id === id);
+    if (!p) return null;
+    return {
+      id: p.id,
+      slug: p.slug,
+      brandId: p.brand.id,
+      categoryId: p.category.id,
+      name: p.name,
+      color: p.color,
+      description: null,
+      storePrice: p.price.store,
+      storeSalePrice: p.price.storeSale,
+      fee: p.price.fee,
+      sellingPrice: p.price.selling,
+      ecommercePrice: p.price.ecommerce,
+      ecommerceUrl: null,
+      status: p.status as ProductStatus,
+      publishedAt: p.publishedAt,
+      isFeatured: p.isFeatured,
+      sourceUrl: null,
+      adminNote: null,
+      updatedAt: p.publishedAt ?? "2026-12-01T00:00:00Z",
+      variants: ["37", "38", "39"].map((sizeLabel) => ({ sizeLabel, state: "in_stock" as const })),
+      images: p.cover
+        ? [{ id: `${p.id}-1`, path: p.cover.path, alt: null, handNote: null, ring: null }]
+        : [],
+    };
+  }
+  const db = await createServerSupabase();
+  const { data, error } = await db
+    .from("products")
+    .select(
+      "*, product_variants(size_label, state, sort_order), product_images(id, storage_path, alt, hand_note, ring_x, ring_y, ring_w, ring_h, sort_order)",
+    )
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const imgs = [
+    ...(data.product_images as {
+      id: string;
+      storage_path: string;
+      alt: string | null;
+      hand_note: string | null;
+      ring_x: number | null;
+      ring_y: number | null;
+      ring_w: number | null;
+      ring_h: number | null;
+      sort_order: number;
+    }[]),
+  ].sort((a, b) => a.sort_order - b.sort_order);
+  const vars = [
+    ...(data.product_variants as {
+      size_label: string;
+      state: "in_stock" | "limited" | "out";
+      sort_order: number;
+    }[]),
+  ].sort((a, b) => a.sort_order - b.sort_order);
+  return {
+    id: data.id,
+    slug: data.slug,
+    brandId: data.brand_id,
+    categoryId: data.category_id,
+    name: data.name,
+    color: data.color,
+    description: data.description,
+    storePrice: data.store_price,
+    storeSalePrice: data.store_sale_price,
+    fee: data.fee,
+    sellingPrice: data.selling_price,
+    ecommercePrice: data.ecommerce_price,
+    ecommerceUrl: data.ecommerce_url,
+    status: data.status,
+    publishedAt: data.published_at,
+    isFeatured: data.is_featured,
+    sourceUrl: data.source_url,
+    adminNote: data.admin_note,
+    updatedAt: data.updated_at,
+    variants: vars.map((v) => ({ sizeLabel: v.size_label, state: v.state })),
+    images: imgs.map((i) => ({
+      id: i.id,
+      path: i.storage_path,
+      alt: i.alt,
+      handNote: i.hand_note,
+      ring: i.ring_x === null ? null : { x: i.ring_x, y: i.ring_y!, w: i.ring_w!, h: i.ring_h! },
+    })),
+  };
 }
