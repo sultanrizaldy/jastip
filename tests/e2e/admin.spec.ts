@@ -87,3 +87,39 @@ test("bulk bar previews price changes and flags large swings", async ({ page }) 
   await page.getByLabel("Jumlah").fill("80");
   await expect(page.getByText(/berubah lebih dari 50%/)).toBeVisible();
 });
+
+test("import dry run reports creates, updates and per-line errors without saving", async ({
+  page,
+}) => {
+  await page.goto("/admin/produk/impor");
+  const csv =
+    "brand,category,name,store_price,selling_price,slug\n" +
+    "Adidas,Sneakers,Baru,1000000,800000,\n" +
+    "Adidas,Sneakers,Campus,1700000,610000,adidas-campus-00s\n" +
+    "Merek Asing,Sneakers,X,1,1,\n";
+  await page
+    .getByLabel("File CSV")
+    .setInputFiles({ name: "uji.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await expect(
+    page.getByRole("status").filter({ hasText: "Belum ada yang disimpan" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Belum ada yang disimpan" }),
+  ).toContainText("error 1");
+  await expect(page.getByLabel("Baris bermasalah")).toContainText("Baris 4");
+  await page.goto("/admin/produk/impor");
+  await expect(page.getByRole("link", { name: "Ekspor katalog saat ini" })).toBeVisible();
+});
+
+test("export returns a CSV with the template header", async ({ request }) => {
+  const res = await request.get("/admin/produk/ekspor");
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toContain("text/csv");
+  expect(await res.text()).toContain("legacy_id,slug,brand,category,name");
+});
+
+test("import page is a11y clean", async ({ page }) => {
+  await page.goto("/admin/produk/impor");
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+});

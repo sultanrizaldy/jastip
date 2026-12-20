@@ -13,6 +13,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
     children: [
       { label: "Semua produk", href: "/admin/produk" },
       { label: "Tambah cepat", href: "/admin/produk/baru" },
+      { label: "Impor dan ekspor", href: "/admin/produk/impor" },
     ],
   },
 ];
