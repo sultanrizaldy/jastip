@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseCatalogFilters, serializeCatalogFilters } from "./filters";
 import { productInputSchema } from "./product";
+import { brandInputSchema, categoryInputSchema, tagInputSchema } from "./taxonomy";
 import { titipanSchema } from "./titipan";
 
 describe("catalog filters", () => {
@@ -85,5 +86,27 @@ describe("productInputSchema", () => {
       false,
     );
     expect(productInputSchema.safeParse({ ...valid, slug: "Bad Slug" }).success).toBe(false);
+  });
+});
+
+describe("taxonomy schemas", () => {
+  it("accepts a brand and nulls empty optional text", () => {
+    const r = brandInputSchema.parse({ name: " Nike ", slug: "nike", tenantNote: "" });
+    expect(r.name).toBe("Nike");
+    expect(r.tenantNote).toBeNull();
+    expect(r.isFeatured).toBe(false);
+  });
+  it("rejects a slug with capitals or spaces", () => {
+    expect(brandInputSchema.safeParse({ name: "X", slug: "Nike Air" }).success).toBe(false);
+  });
+  it("limits tag names to 40 characters and uses the database kinds", () => {
+    expect(tagInputSchema.safeParse({ name: "a".repeat(41), slug: "a" }).success).toBe(false);
+    expect(tagInputSchema.safeParse({ name: "Ok", slug: "ok", kind: "occasion" }).success).toBe(
+      false,
+    );
+    expect(tagInputSchema.parse({ name: "Ok", slug: "ok" }).kind).toBe("style");
+  });
+  it("defaults a category parent to null", () => {
+    expect(categoryInputSchema.parse({ name: "Tas", slug: "tas" }).parentId).toBeNull();
   });
 });

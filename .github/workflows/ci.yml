@@ -30,7 +30,12 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
+      # Build di CI tanpa Supabase: data contoh agar halaman terprerender. Build produksi di Vercel
+      # memakai env asli; `fixturesEnabled()` menolak mode contoh di sana.
       - run: pnpm build
+        env:
+          JASTIP_FIXTURES: "1"
+      - run: pnpm check:bundle
 
   e2e:
     runs-on: ubuntu-latest
@@ -52,6 +57,26 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: check
+    env:
+      NEXT_PUBLIC_SITE_URL: http://localhost:3200
+      JASTIP_FIXTURES: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      # Chrome sudah ada di runner. Aksesibilitas, SEO, dan best practices < 90 menggagalkan job;
+      # performa < 90 hanya peringatan sampai data produksi nyata tersedia (docs/TESTING.md bagian 6).
+      - run: npx --yes @lhci/cli@0.15.1 autorun
 
   db:
     runs-on: ubuntu-latest

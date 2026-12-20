@@ -161,6 +161,20 @@ Data lama tidak memuat beberapa hal yang dipakai desain baru. Admin melengkapiny
 | 7 | Bekukan Sheet (hanya baca) lalu arsipkan. Jalankan impor akhir sebelum dibekukan |
 | 8 | Pindahkan `index.html` ke `legacy/` di repo. Jangan ubah perilakunya |
 
+**Prasyarat sebelum langkah 1 (status saat ini):**
+
+| Prasyarat | Status |
+|---|---|
+| Proyek Supabase staging dan produksi, migrasi 0001–0007 diterapkan (`supabase db push`) | belum, menunggu akun |
+| `pnpm db:types` dijalankan dan tipe dikomit | belum |
+| Admin pertama dimasukkan ke tabel `admins` (peran owner) | belum |
+| Variabel lingkungan Vercel diisi (DEPLOYMENT) dan `JASTIP_FIXTURES` **tidak** diset | belum |
+| `pnpm import:sheet --dry-run`: 110 baris (98 tampil, 1 sembunyi, 11 draf), 1 ID ganda untuk diputuskan pemilik | ✔ terukur |
+| Pemetaan kategori impor (mis. Shoes → Sneakers) dikonfirmasi pemilik | belum |
+| Domain produksi dan `NEXT_PUBLIC_SITE_URL` | belum |
+| Handle Instagram dan TikTok asli menggantikan `@handle.kamu` | belum |
+| Kebijakan privasi dan Syarat (E1.18) | belum, butuh desain dan tinjauan hukum |
+
 **Rollback:** bila ada masalah serius, kembalikan DNS ke situs lama. Karena Sheet tidak diubah selama transisi, tidak ada data yang hilang.
 
 ## 11. Apa yang tidak dimigrasi

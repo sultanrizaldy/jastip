@@ -358,3 +358,13 @@ Daftar brand, kategori, tag (pola A2). FAQ dan halaman statis (pola A8). Pembuat
 ### 18.6 Catatan desain yang perlu diputuskan
 - Warna status Archived dan Hidden cukup mirip. Jika membingungkan, Archived bisa disembunyikan dari filter bawaan.
 - Daftar belanja batch di inbox bisa dipindah ke layar sendiri bila batch besar.
+
+## 19. Status build F1
+
+Dibangun: login magic link, dashboard kesehatan katalog, daftar produk (tab status, cari, urut, paginasi, **tampilan tersimpan**), aksi massal (status, harga dengan pratinjau dan undo), editor produk dengan penguncian optimis dan unggah foto, impor dan ekspor CSV, serta **brand, kategori, dan tag** (`/admin/katalog/{brand|kategori|tag}`).
+
+Catatan penyimpangan:
+- Brand, kategori, dan tag memakai pola daftar + panel geser tanpa rancangan khusus di canvas. Item yang masih dipakai produk tidak bisa dihapus (jumlah pemakai ditampilkan). Urutan manual (`sort_order`) dan logo/sampul belum ada di layar ini.
+- Tampilan tersimpan: maksimal 12 per admin, menyimpan filter (cari, status, masalah, urut) tanpa halaman.
+- Peran `cashier` belum punya akses ke layar ini (hanya `owner` dan `editor`).
+- Semua aksi tulis divalidasi ulang di server dan memanggil `revalidateTag`. Di mode contoh, aksi tulis menjawab dengan pesan "Mode contoh" dan tidak menyimpan apa pun.

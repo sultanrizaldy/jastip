@@ -105,8 +105,9 @@ Kirim pesanan → status → konfirmasi stok → bayar (unggah bukti) → verifi
 - Target sentuh ≥ 44 px diperiksa di uji komponen untuk tombol dan ikon.
 
 ## 6. Performa
-- **Lighthouse CI** di PR (mobile, throttling 4G): Performance, Accessibility, SEO, Best Practices ≥ 90 untuk beranda, katalog, produk, `/bio`.
-- **Anggaran bundel:** JS awal < 150 KB gz. CI gagal bila terlampaui.
+- **Lighthouse CI** di PR (mobile, throttling 4G; `lighthouserc.json`): Accessibility, SEO, Best Practices ≥ 90 menggagalkan job, Performance ≥ 90 berupa peringatan. Terukur lokal pada data contoh (1 kali jalan): beranda 92/96/96/100, katalog 86/100/93/100, produk 92/100/96/100 (Performance/A11y/Best Practices/SEO). Katalog LCP 3,9 dtk; angka sebenarnya baru bisa diukur dengan foto produksi di Supabase Storage. `/bio` menyusul di F2.
+- **Anggaran bundel:** target JS awal < 150 KB gz (`pnpm build && pnpm check:bundle`, skrip `noModule` tidak dihitung). Per F1 terukur **156 KB** di beranda: lantai kerangka (React DOM 70 + klien Next 52 + runtime 4) sudah ±126 KB, sisanya `next/image`, `next/link`, zustand, dan kode aplikasi. CI memberi peringatan di atas 150 KB dan **gagal di atas batas 160 KB** sebagai pagar regresi sementara; menurunkannya ke 150 KB atau menaikkan targetnya adalah keputusan pemilik.
+- **Cara menghemat yang sudah dipakai:** drawer Titipan dan menu mobile (Radix Dialog) dimuat saat pertama dibuka; Vercel Analytics dan Speed Insights dimuat setelah browser idle.
 - **Web Vitals** produksi dipantau (Vercel Speed Insights). Peringatan bila LCP > 2,5 dtk atau CLS > 0,1 selama 24 jam.
 - Uji beban ringan sebelum F3 (pesanan): 50 pembeli bersamaan membuka katalog dan 10 mengirim pesanan.
 

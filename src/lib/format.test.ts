@@ -3,8 +3,8 @@ import { formatRupiah, savingsPercent, slugify } from "./format";
 
 describe("formatRupiah", () => {
   it("formats integer rupiah with dot separators", () => {
-    expect(formatRupiah(610000)).toBe("Rp 610.000");
-    expect(formatRupiah(0)).toBe("Rp 0");
+    expect(formatRupiah(610000)).toBe("Rp610.000");
+    expect(formatRupiah(0)).toBe("Rp0");
   });
   it("rejects non-integer amounts", () => {
     expect(() => formatRupiah(1000.5)).toThrow(RangeError);

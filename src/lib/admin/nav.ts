@@ -1,0 +1,34 @@
+/** Navigasi admin (ADMIN 4). Item fase berikutnya disembunyikan, bukan ditampilkan kosong. */
+export interface AdminNavItem {
+  label: string;
+  href: string;
+  children?: { label: string; href: string }[];
+}
+
+export const ADMIN_NAV: AdminNavItem[] = [
+  { label: "Dashboard", href: "/admin" },
+  {
+    label: "Produk",
+    href: "/admin/produk",
+    children: [
+      { label: "Semua produk", href: "/admin/produk" },
+      { label: "Tambah cepat", href: "/admin/produk/baru" },
+      { label: "Impor dan ekspor", href: "/admin/produk/impor" },
+    ],
+  },
+  {
+    label: "Katalog",
+    href: "/admin/katalog/brand",
+    children: [
+      { label: "Brand", href: "/admin/katalog/brand" },
+      { label: "Kategori", href: "/admin/katalog/kategori" },
+      { label: "Tag", href: "/admin/katalog/tag" },
+    ],
+  },
+];
+
+/** Lima tab bawah di mobile. Tab fase berikutnya muncul bersama fiturnya. */
+export const ADMIN_TABS = [
+  { label: "Dashboard", href: "/admin" },
+  { label: "Produk", href: "/admin/produk" },
+];
