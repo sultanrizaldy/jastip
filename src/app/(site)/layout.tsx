@@ -1,0 +1,29 @@
+import { Footer } from "@/components/site/footer";
+import { Header } from "@/components/site/header";
+import { TopBar } from "@/components/site/top-bar";
+import { listProducts } from "@/lib/queries/products";
+import { getPublicSettings } from "@/lib/queries/settings";
+import { listBrands } from "@/lib/queries/taxonomy";
+import { parseCatalogFilters } from "@/lib/schemas/filters";
+
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const [settings, brands, live] = await Promise.all([
+    getPublicSettings(),
+    listBrands(),
+    listProducts(parseCatalogFilters({})),
+  ]);
+  return (
+    <>
+      <a
+        href="#main"
+        className="bg-ink focus:rounded-pill sr-only z-50 px-5 py-3 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Lewati ke konten
+      </a>
+      <TopBar liveCount={live.total} settings={settings} />
+      <Header />
+      <main id="main">{children}</main>
+      <Footer settings={settings} brands={brands} />
+    </>
+  );
+}

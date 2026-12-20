@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { createPublicClient } from "../supabase/public";
+import { fixtureBrands, fixtureCategories, fixturesEnabled } from "../fixtures";
 import { TAGS, cached } from "./cache";
 
 const brandSchema = z.object({
@@ -73,11 +74,15 @@ async function listCategoriesUncached(): Promise<Category[]> {
     }));
 }
 
-export const listBrands = cached(listBrandsUncached, ["brands"], {
+const listBrandsCached = cached(listBrandsUncached, ["brands"], {
   tags: [TAGS.taxonomy],
   revalidate: 300,
 });
-export const listCategories = cached(listCategoriesUncached, ["categories"], {
+export const listBrands = (): Promise<Brand[]> =>
+  fixturesEnabled() ? Promise.resolve(fixtureBrands) : listBrandsCached();
+const listCategoriesCached = cached(listCategoriesUncached, ["categories"], {
   tags: [TAGS.taxonomy],
   revalidate: 300,
 });
+export const listCategories = (): Promise<Category[]> =>
+  fixturesEnabled() ? Promise.resolve(fixtureCategories) : listCategoriesCached();

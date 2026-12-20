@@ -13,7 +13,8 @@ export function Wordmark({
       className={cn(
         "font-sans font-extrabold tracking-[0.16em] whitespace-nowrap uppercase",
         size === "sm" && "text-[13px]",
-        size === "md" && "text-[17px] md:text-[22px]",
+        size === "md" &&
+          "text-[14px] tracking-[0.12em] min-[420px]:text-[17px] min-[420px]:tracking-[0.16em] md:text-[22px]",
         size === "lg" && "text-[28px] md:text-[40px]",
         className,
       )}
