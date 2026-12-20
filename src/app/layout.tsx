@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant, Hanken_Grotesk, Reenie_Beanie } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { OfflineBanner } from "@/components/states/offline-banner";
+import { Toaster } from "@/components/ui/toast";
 import "@/styles/globals.css";
 
 const cormorant = Cormorant({
@@ -45,6 +47,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="id" className={`${cormorant.variable} ${hanken.variable} ${reenie.variable}`}>
       <body>
         {children}
+        <Toaster />
+        <OfflineBanner />
         <Analytics />
       </body>
     </html>

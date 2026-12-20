@@ -1,0 +1,117 @@
+import type { ProductCardData } from "@/lib/queries/products";
+
+/**
+ * Data contoh untuk galeri komponen dan pengembangan tanpa Supabase.
+ * Bentuknya sama dengan data asli; foto adalah placeholder. Nama dan harga mengikuti katalog lama
+ * hanya sebagai contoh bentuk data, bukan klaim.
+ */
+const cover = (n: number) => ({ path: `/dev/ph-${n}.svg`, blur: null, alt: null });
+
+const base = {
+  isFeatured: false,
+  imageCount: 1,
+  publishedAt: "2026-12-18T00:00:00Z",
+};
+
+export const fixtureProducts: ProductCardData[] = [
+  {
+    ...base,
+    id: "00000000-0000-4000-8000-000000000001",
+    slug: "adidas-campus-00s-green",
+    name: "Campus 00s",
+    color: "Green",
+    brand: { id: "b1", name: "Adidas", slug: "adidas" },
+    category: { id: "c1", name: "Sneakers", slug: "sneakers" },
+    price: {
+      selling: 610_000,
+      effective: 610_000,
+      promoActive: false,
+      promoEndsAt: null,
+      store: 1_700_000,
+      storeSale: 510_000,
+      fee: 100_000,
+      discountPct: 70,
+      ecommerce: 1_800_000,
+      savePct: 66,
+    },
+    status: "available",
+    isNew: true,
+    badges: ["new"],
+    cover: cover(1),
+  },
+  {
+    ...base,
+    id: "00000000-0000-4000-8000-000000000002",
+    slug: "nike-pegasus-trail-black",
+    name: "Pegasus Trail 5 GTX Waterproof Running Shoes",
+    color: "Black, Beige",
+    brand: { id: "b2", name: "Nike", slug: "nike" },
+    category: { id: "c1", name: "Sneakers", slug: "sneakers" },
+    price: {
+      selling: 1_250_000,
+      effective: 1_250_000,
+      promoActive: false,
+      promoEndsAt: null,
+      store: 2_000_000,
+      storeSale: 1_150_000,
+      fee: 100_000,
+      discountPct: 43,
+      ecommerce: null,
+      savePct: null,
+    },
+    status: "available",
+    isNew: false,
+    badges: [],
+    cover: cover(2),
+  },
+  {
+    ...base,
+    id: "00000000-0000-4000-8000-000000000003",
+    slug: "crocs-classic-clog-pink",
+    name: "Classic Clog",
+    color: "Pink",
+    brand: { id: "b3", name: "Crocs", slug: "crocs" },
+    category: { id: "c2", name: "Slippers", slug: "slippers" },
+    price: {
+      selling: 450_000,
+      effective: 450_000,
+      promoActive: false,
+      promoEndsAt: null,
+      store: 700_000,
+      storeSale: null,
+      fee: 0,
+      discountPct: null,
+      ecommerce: 600_000,
+      savePct: 25,
+    },
+    status: "sold_out",
+    isNew: false,
+    badges: [],
+    cover: cover(3),
+  },
+  {
+    ...base,
+    id: "00000000-0000-4000-8000-000000000004",
+    slug: "puma-speedcat-red",
+    name: "Speedcat OG",
+    color: "Red",
+    brand: { id: "b4", name: "Puma", slug: "puma" },
+    category: { id: "c1", name: "Sneakers", slug: "sneakers" },
+    price: {
+      selling: 899_000,
+      effective: 899_000,
+      promoActive: false,
+      promoEndsAt: null,
+      store: 1_500_000,
+      storeSale: 799_000,
+      fee: 100_000,
+      discountPct: 47,
+      ecommerce: null,
+      savePct: null,
+    },
+    status: "available",
+    isNew: false,
+    badges: ["restock"],
+    cover: null,
+  },
+];

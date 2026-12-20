@@ -25,6 +25,7 @@ export default defineConfig({
   ],
   webServer: {
     command: `pnpm build && pnpm start -p ${port}`,
+    env: { JASTIP_GALLERY: "1" },
     url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
