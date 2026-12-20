@@ -1,6 +1,6 @@
 # Migrasi dari Situs Lama (v1)
 
-> Status: **Draft v0.1**.
+> Status: **Draft v0.2**. Skrip `scripts/import-sheet.ts` dan pemetaan `scripts/lib/sheet-map.ts` sudah ada dan teruji; `--dry-run` terhadap Sheet sungguhan: 110 baris, 98 tampil, 1 sembunyi, 11 draft, 0 dilewati, 1 ID ganda terdeteksi.
 > Dokumen terkait: [DATA_MODEL](./DATA_MODEL.md) · [ARCHITECTURE](./ARCHITECTURE.md) · [ADMIN](./ADMIN.md) bagian 6.5 · [DEPLOYMENT](./DEPLOYMENT.md)
 
 ## 1. Tujuan
@@ -109,7 +109,9 @@ Hanya satu foto per produk di sumber. Foto tambahan ditambahkan admin setelah im
 pnpm import:sheet --dry-run              # hanya validasi, tidak menulis
 pnpm import:sheet                        # impor sungguhan
 pnpm import:sheet --only=L353,M124       # subset berdasarkan legacy_id
-pnpm import:sheet --retry-images         # ulangi foto yang gagal dari run terakhir
+pnpm import:sheet --skip-images          # tanpa foto: produk `tampil` tetap draft sampai punya foto
+pnpm import:sheet --force                # timpa produk yang sudah disunting admin
+pnpm import:sheet --retry-images         # (belum ada) impor ulang biasa sudah mencoba foto yang belum ada
 ```
 
 Sifat:
