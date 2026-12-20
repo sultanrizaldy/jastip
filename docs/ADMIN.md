@@ -1,6 +1,6 @@
 # Admin — Spesifikasi Dashboard
 
-> Status: **Draft v0.1**. Layar admin **belum didesain** di canvas. Sesuai aturan proyek, rancang dan setujui dulu sebelum dibangun. Dokumen ini adalah bahan rancangannya dan acuan implementasi.
+> Status: **Draft v0.2**. Rancangan visual admin sudah dibuat di canvas (board A0–A11) dan **menunggu persetujuan pemilik**. Jangan dibangun sebelum disetujui. Bagian 18 mencatat rancangannya agar bisa direproduksi.
 > Dokumen terkait: [PRD](./PRD.md) bagian 2.3 · [DATA_MODEL](./DATA_MODEL.md) · [ARCHITECTURE](./ARCHITECTURE.md) · [MARKETING](./MARKETING.md) · [ORDERS](./ORDERS.md) · [SECURITY](./SECURITY.md)
 
 ## 1. Tujuan
@@ -296,12 +296,65 @@ Ringkas (lengkap di [SECURITY.md](./SECURITY.md)): magic link, hanya email di ta
 | **F3** | Inbox pesanan dan alur status. Konfirmasi stok per barang. Catat pembayaran. Batch dan daftar belanja. Audit log |
 | **F4** | Undang admin dan peran `cashier`. Laporan penjualan |
 
-## 17. Hal yang perlu dirancang di canvas sebelum dibangun
+## 17. Urutan rancangan di canvas
 
-Semua layar di bagian 4 sampai 12 belum didesain. Urutan rancangan yang disarankan:
+Sudah dirancang (menunggu persetujuan, lihat bagian 18). Urutan yang dipakai:
 1. Kerangka admin (sidebar, bar bawah mobile, header) dan daftar produk.
 2. Tambah cepat dan editor produk, termasuk alat penanda ring.
 3. Aksi massal dan impor CSV.
 4. Editor modul marketing dengan pratinjau.
 5. Dashboard.
 6. Inbox pesanan dan detail pesanan.
+
+## 18. Rancangan visual (diajukan, menunggu persetujuan)
+
+Canvas: https://claude.ai/artifact/1KagcKC5JYtJbXQBxsjKvC, board **A0–A11**. Semua produk, foto, dan harga dari katalog lama. Angka dashboard, nama pembeli, nomor rekening, dan handle adalah **contoh** dan diberi label di desain.
+
+### 18.1 Konsep: "meja admin"
+Meja kerja harian satu orang, bukan dashboard template. Dipinjam dari dunia jastip: **struk** untuk kartu batch (garis putus-putus sebagai perforasi, lubang di tepi), **nomor ala label** (1, 2, 3 miring raspberry) untuk bagian formulir, dan **lingkaran coretan** yang sama dengan di situs, hanya di alat penanda ring dan keadaan kosong. Tanpa dekorasi lain.
+
+### 18.2 Kerangka
+| Bagian | Ukuran dan gaya |
+|---|---|
+| Latar halaman | `bone`. Sidebar tanpa kotak di atasnya |
+| Sidebar desktop | Lebar 248. Item pil tinggi 44, aktif `ink` teks putih. Sub-item tinggi 36, aktif `blush`. Lencana pesanan `rasp`. Kartu pengguna di bawah |
+| Area utama | Kartu putih radius 36, padding 28/36. Bar atas: pencarian pil `bone` (lebar 420, pintasan `/`), tombol "Lihat situs", lonceng |
+| Judul layar | Eyebrow 11 px kapital `rasp`, judul Cormorant 46 dengan satu kata miring |
+| Kartu | Putih, garis `line`, radius 26, judul Cormorant 26 |
+| Mobile | Bar atas 60, tab bawah 78 dengan lima tab (Dashboard, Produk, Pesanan, Marketing, Lainnya), tombol tambah mengambang 60 px `rasp`. Daftar produk berupa kartu, bukan tabel |
+
+### 18.3 Sistem status (hanya token yang ada)
+| Status | Gaya |
+|---|---|
+| Live | Putih, garis `ink`, titik `ink` |
+| Draft | `butter`, ikon dokumen |
+| Scheduled | `lav`, ikon jam |
+| Sold out | `rasp-tint`, teks `rasp`, ikon silang |
+| Hidden | `bone`, teks `muted`, ikon mata |
+| Archived | Putih, garis putus-putus |
+| Pesanan: Baru / Cek stok / Menunggu bayar / Verifikasi bayar / Siap / Selesai / Batal | `rasp` / `blush` / `butter` / `lav` / `ink` / garis / `bone` |
+
+Tidak ada hijau atau merah baru. Warna tidak pernah satu-satunya penanda: selalu ada ikon dan teks.
+
+### 18.4 Layar yang sudah dirancang
+| Board | Layar | Bagian spesifikasi |
+|---|---|---|
+| A0 | Konsep, status, komponen khas, peta navigasi, cakupan | 18 |
+| A1 | Dashboard: kartu batch (struk), klik WhatsApp, perlu tindakan, per kanal, paling diminati, kampanye, kesehatan katalog, aktivitas | 5 |
+| A2 | Daftar produk: tab status, filter, tampilan tersimpan, bar aksi massal, edit cepat harga, paginasi | 6.1, 6.4 |
+| A3 | Editor produk: foto, **alat penanda ring**, info dasar, harga dengan rincian, harga promo, ukuran, status, pratinjau langsung, daftar periksa terbit, riwayat | 6.3 |
+| A4 | Tambah cepat di HP, empat langkah: foto, info, harga, simpan. Antrean unggah dengan keadaan selesai, memuat, gagal | 6.2 |
+| A5 | Kerangka HP: dashboard, daftar produk dengan pilihan, menu Lainnya | 4 |
+| A6 | Ubah harga massal dengan pratinjau dan batas aman, toast undo, impor CSV (unggah, dry run), laporan impor Sheet | 6.4, 6.5 |
+| A7 | Hero slide: daftar slide, template, form, jadwal, pratinjau langsung | 7 |
+| A8 | Announcement, banner, highlight, /bio, link kampanye (UTM, QR), siklus status | 7 |
+| A9 | Promosi: daftar, editor, pratinjau dampak, tumpang tindih. Koleksi pintar dengan aturan dan pratinjau hasil | 6.7, 8 |
+| A10 | Inbox pesanan, daftar belanja batch, detail pesanan dengan konfirmasi per barang, pembayaran, pesan WhatsApp templat | 10 |
+| A11 | Login magic link, audit log dengan sebelum/sesudah, pembayaran, template pesan, offline, error simpan, konflik edit, tanpa akses, kosong, memuat | 11, 12, 13 |
+
+### 18.5 Belum dirancang (pola sudah ada)
+Daftar brand, kategori, tag (pola A2). FAQ dan halaman statis (pola A8). Pembuatan dan penutupan batch, daftar pelanggan (rancang bersama F3). Pengaturan toko dan sosial (pola A11). Layout tablet 768.
+
+### 18.6 Catatan desain yang perlu diputuskan
+- Warna status Archived dan Hidden cukup mirip. Jika membingungkan, Archived bisa disembunyikan dari filter bawaan.
+- Daftar belanja batch di inbox bisa dipindah ke layar sendiri bila batch besar.

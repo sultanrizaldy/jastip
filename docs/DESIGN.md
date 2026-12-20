@@ -396,11 +396,11 @@ Desain ini mengandaikan data yang **belum ada** di Google Sheet lama. Tambahkan 
 | Sudah didesain | Belum (urutan prioritas) |
 |---|---|
 | Home (desktop, mobile), Marketing Kit, Mega menu | **P1:** search overlay dan hasil, Saved / Wishlist, landing kampanye / koleksi, pengecekan aksesibilitas |
-| Katalog + filter, halaman produk, Titipan | **P1 admin:** login magic link, daftar produk, editor produk (upload foto, penanda ring), impor Google Sheet, editor modul marketing |
-| Sosial: top bar, footer, Follow along, Share, /bio, kartu share | **P2:** halaman brand, How it works / FAQ / Contact, dashboard admin, highlight dan koleksi di admin, layout tablet 768 |
+| Katalog + filter, halaman produk, Titipan | **Admin: diajukan, menunggu persetujuan** (board A0–A11, lihat [ADMIN.md](./ADMIN.md) bagian 18). Belum boleh dibangun sebelum disetujui |
+| Sosial: top bar, footer, Follow along, Share, /bio, kartu share | **P2:** halaman brand, How it works / FAQ / Contact, layout tablet 768, layar admin sederhana (brand, kategori, tag, FAQ, halaman statis, batch, pelanggan, pengaturan toko) |
 | State: loading, kosong, error, produk | **Nanti:** pedoman foto (rasio 4:5, lebar min. 1200 px), panduan salinan, analitik |
 | Token, komponen, gerak | |
-| Admin: Settings sosial, pembuat link kampanye (mock) | |
+| Admin (diajukan): dashboard, produk, editor + ring, tambah cepat HP, aksi massal, impor, marketing, promosi, koleksi, pesanan, login, keadaan | |
 
 Layar yang belum didesain **tidak boleh dibangun dengan gaya sendiri**. Rancang dulu di canvas, minta persetujuan pemilik, baru bangun.
 
@@ -408,4 +408,4 @@ Layar yang belum didesain **tidak boleh dibangun dengan gaya sendiri**. Rancang 
 
 ## 12. Referensi canvas
 
-Eksplorasi visual: https://claude.ai/artifact/1KagcKC5JYtJbXQBxsjKvC. Board: I3 (home, marketing kit, mega menu), I4 (produk, Titipan, katalog, filter), I5 (token, gerak), I6 (komponen, state), I7 (sosial), dan peta cakupan. Semua produk, foto, dan harga di sana dari katalog lama. Countdown batch, "Last call", ukuran, badge "New", dan handle sosial adalah **contoh**.
+Eksplorasi visual: https://claude.ai/artifact/1KagcKC5JYtJbXQBxsjKvC. Board: I3 (home, marketing kit, mega menu), I4 (produk, Titipan, katalog, filter), I5 (token, gerak), I6 (komponen, state), I7 (sosial), A0–A11 (admin), dan peta cakupan. Semua produk, foto, dan harga di sana dari katalog lama. Countdown batch, "Last call", ukuran, badge "New", dan handle sosial adalah **contoh**.
