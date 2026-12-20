@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
+import { IconCheck } from "@/components/ui/icons";
 import { Stepper } from "@/components/ui/controls";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
+import { useFlash } from "@/lib/use-flash";
 import type { ProductDetail } from "@/lib/queries/products";
 import { buildWaUrl } from "@/lib/whatsapp";
 import { useTitipan } from "@/stores/titipan";
@@ -18,6 +20,20 @@ export function BuyBox({ product, waNumber }: { product: ProductDetail; waNumber
   const [size, setSize] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
   const [error, setError] = useState<string | null>(null);
+  const [added, flash] = useFlash();
+
+  // Di mobile tombol beli menempel di bawah; toast naik di atasnya supaya tidak menutupnya.
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const apply = () =>
+      document.documentElement.style.setProperty("--sticky-bar", mq.matches ? "84px" : "0px");
+    apply();
+    mq.addEventListener("change", apply);
+    return () => {
+      mq.removeEventListener("change", apply);
+      document.documentElement.style.removeProperty("--sticky-bar");
+    };
+  }, []);
 
   const soldOut = product.status !== "available";
   const needsSize = product.variants.length > 0;
@@ -44,6 +60,7 @@ export function BuyBox({ product, waNumber }: { product: ProductDetail; waNumber
       toast("Titipan penuh (maks 30 barang). Kirim dulu, lalu tambah lagi.");
       return;
     }
+    flash();
     toast(result === "merged" ? "Jumlah ditambah di Titipan" : "Added to Titipan", {
       label: "View",
       onClick: () => openTitipan(true),
@@ -103,8 +120,14 @@ export function BuyBox({ product, waNumber }: { product: ProductDetail; waNumber
             Tanya admin soal restock
           </ButtonLink>
         ) : (
-          <Button size="lg" fullWidth onClick={submit}>
-            Add to Titipan
+          <Button size="lg" fullWidth onClick={submit} aria-live="polite">
+            <span
+              key={added ? "added" : "idle"}
+              className={cn("inline-flex items-center gap-2", added && "pop")}
+            >
+              {added ? <IconCheck size={18} /> : null}
+              {added ? "Added" : "Add to Titipan"}
+            </span>
           </Button>
         )}
       </div>

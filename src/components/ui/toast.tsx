@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 interface ToastItem {
   id: number;
@@ -32,12 +32,20 @@ const DURATION_MS = 4000;
 
 function ToastView({ item }: { item: ToastItem }) {
   const dismiss = useToastStore((s) => s.dismiss);
+  const [leaving, setLeaving] = useState(false);
   useEffect(() => {
-    const t = setTimeout(() => dismiss(item.id), DURATION_MS);
-    return () => clearTimeout(t);
+    // Memudar 200 ms sebelum dihapus, bukan hilang mendadak.
+    const out = setTimeout(() => setLeaving(true), DURATION_MS - 200);
+    const gone = setTimeout(() => dismiss(item.id), DURATION_MS);
+    return () => {
+      clearTimeout(out);
+      clearTimeout(gone);
+    };
   }, [item.id, dismiss]);
   return (
-    <div className="rounded-pill bg-ink shadow-float pointer-events-auto flex min-h-12 animate-[toast-in_240ms_var(--ease-out)] items-center gap-4 py-2 pr-2 pl-5 text-[14px] text-white">
+    <div
+      className={`rounded-pill bg-ink shadow-float pointer-events-auto flex min-h-12 items-center ${leaving ? "animate-[toast-out_200ms_var(--ease-in-out)_forwards]" : "animate-[toast-in_240ms_var(--ease-out)]"} gap-4 py-2 pr-2 pl-5 text-[14px] text-white`}
+    >
       <span>{item.message}</span>
       {item.actionLabel ? (
         <button
@@ -65,7 +73,7 @@ export function Toaster() {
     <div
       aria-live="polite"
       aria-atomic="false"
-      className="pointer-events-none fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[60] flex flex-col items-center gap-2 md:inset-x-auto md:top-6 md:right-6 md:bottom-auto md:items-end"
+      className="pointer-events-none fixed inset-x-4 bottom-[calc(max(1rem,env(safe-area-inset-bottom))+var(--sticky-bar,0px))] z-[60] flex flex-col items-center gap-2 md:inset-x-auto md:top-6 md:right-6 md:bottom-auto md:items-end"
     >
       {items.map((i) => (
         <ToastView key={i.id} item={i} />

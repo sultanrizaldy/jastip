@@ -38,11 +38,7 @@ export function FavoriteButton({
     >
       <span
         key={popKey}
-        className={cn(
-          "grid place-items-center motion-safe:[&.pop]:animate-none",
-          popKey > 0 && "pop",
-          pressed && "text-rasp",
-        )}
+        className={cn("grid place-items-center", popKey > 0 && "pop", pressed && "text-rasp")}
       >
         <IconHeart size={20} filled={pressed} />
       </span>

@@ -86,6 +86,21 @@ body {
   }
 }
 
+/* Sentuhan: tanpa kilat biru dan tanpa jeda 300 ms di tombol dan tautan (respons < 100 ms, DESIGN 6). */
+html {
+  -webkit-tap-highlight-color: transparent;
+  scroll-padding-top: 96px; /* anchor tidak tertutup header sticky */
+  scrollbar-gutter: stable; /* layout tidak melompat saat scroll dikunci oleh drawer */
+}
+a,
+button,
+summary,
+select,
+label,
+[role="button"] {
+  touch-action: manipulation;
+}
+
 /* Fokus terlihat: garis 2px, jarak 3px, tidak pernah dihapus. */
 :focus-visible {
   outline: 2px solid var(--color-ink);
@@ -188,6 +203,50 @@ body {
     opacity: 1;
   }
 }
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sheet-out-right {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes sheet-out-bottom {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes dialog-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+@keyframes toast-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
 @keyframes dialog-in {
   from {
     opacity: 0;
@@ -277,8 +336,20 @@ body {
   min-height: 0;
 }
 
-/* Reduced motion: keadaan akhir langsung tampil, hal yang berulang berhenti. */
+/* Reduced motion: keadaan akhir langsung tampil, hal yang berulang berhenti.
+   Drawer dan dialog tetap memudar 160 ms (DESIGN 6) supaya perubahan tidak terasa patah. */
 @media (prefers-reduced-motion: reduce) {
+  .overlay-in[data-state="open"],
+  .panel-in[data-state="open"] {
+    animation-name: fade-in !important;
+    animation-duration: 160ms !important;
+  }
+  .overlay-in[data-state="closed"],
+  .panel-in[data-state="closed"] {
+    animation-name: fade-out !important;
+    animation-duration: 160ms !important;
+    animation-fill-mode: forwards !important;
+  }
   .draw-path {
     stroke-dashoffset: 0;
   }
@@ -315,4 +386,15 @@ body {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Shared element: foto produk morph dari kartu ke halaman produk (DESIGN 6, 400 ms in-out). */
+::view-transition-group(.morph) {
+  animation-duration: 400ms;
+  animation-timing-function: var(--ease-in-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(.morph) {
+    animation-duration: 1ms;
+  }
 }
