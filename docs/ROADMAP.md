@@ -105,6 +105,19 @@ Kode epik: **E{fase}.{nomor}**. Ketergantungan ditulis di kolom terakhir. "Desai
 | E2.14 | Dashboard ringkas (klik per kanal, produk terpopuler) | ADMIN §5, ANALYTICS | ○ | E2.6 |
 | E2.15 | Filter ukuran terstruktur dan "terakhir dilihat" | PRD A11, A10 | ○ | E2.1 |
 
+**Status build F2 (branch `claude/f2-marketing`):**
+
+| Epik | Status | Catatan |
+|---|---|---|
+| E2.1 | ✔ migrasi 0101–0105 + tes RLS di Postgres lokal | Belum dijalankan terhadap Supabase asli. Catatan implementasi ada di DATA_MODEL §5.5 |
+| E2.2 | ◐ aturan tayang (`lib/marketing/schedule.ts`), `revalidate: 60`, batas jumlah tayang | `revalidateTag(marketing)` dipanggil editor admin (E2.4), yang belum ada |
+| E2.3 | ✔ announcement, hero A/B/C, banner, highlight di beranda, dengan data contoh | Isi tetap dari fixture sampai editor admin (E2.4) ada |
+| E2.5 | ◐ halaman `/bio` | Tombol diisi lewat data; **editor tombol belum** (bagian E2.4). Klik belum dicatat (butuh `/api/event`) |
+| E2.7 | ✔ kartu share story, feed, link preview; tombol di produk dan admin | Font Cormorant, Hanken, Reenie dibundel di `src/assets/fonts` |
+| E2.11 | ◐ "Notify me" lewat WhatsApp, tanpa menyimpan nomor | Pencatatan permintaan restock (tabel `restock_requests`) ada di F3 karena memuat data pribadi |
+| E2.12 | ✔ editor ring dan catatan di admin, render publik | Satuan DB per mil; publik memakai persen |
+| E2.4, E2.6, E2.8, E2.9, E2.10, E2.13, E2.14, E2.15 | ○ | **Menunggu desain layar di canvas dan persetujuan pemilik** |
+
 **Selesai bila:** admin membuat kampanye lengkap tanpa developer dan klik WhatsApp per kanal terlihat.
 
 ### F3 · Semi-commerce
