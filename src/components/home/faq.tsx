@@ -51,7 +51,7 @@ export function Faq({ channelUrl }: { channelUrl: string | null }) {
             <IconWhatsApp size={18} /> Join channel
           </a>
         ) : (
-          <p className="text-subtle mt-6 text-[13px]">Channel belum tersedia.</p>
+          <p className="text-muted mt-6 text-[13px]">Channel belum tersedia.</p>
         )}
       </div>
     </div>

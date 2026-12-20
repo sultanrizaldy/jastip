@@ -92,6 +92,7 @@ interface ButtonLinkProps extends ButtonStyleProps {
   iconPosition?: "start" | "end";
   external?: boolean;
   "aria-label"?: string;
+  onClick?: () => void;
 }
 
 /** Tautan yang tampil seperti tombol. Tautan luar dibuka di tab baru dengan rel aman. */

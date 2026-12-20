@@ -18,7 +18,7 @@ export function SearchPill({ className }: { className?: string }) {
         type="search"
         placeholder="Search Samba, Campus, Crocs"
         maxLength={80}
-        className="rounded-pill border-line-strong placeholder:text-subtle focus-visible:border-ink h-11 w-full border bg-white pr-4 pl-11 text-[14px]"
+        className="rounded-pill border-line-strong placeholder:text-muted focus-visible:border-ink h-11 w-full border bg-white pr-4 pl-11 text-[14px]"
       />
     </form>
   );

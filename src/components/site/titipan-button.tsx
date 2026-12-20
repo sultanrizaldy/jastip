@@ -16,7 +16,6 @@ export function TitipanButton({ className }: { className?: string }) {
     <button
       type="button"
       onClick={() => open(true)}
-      aria-label={shown > 0 ? `Titipan, ${shown} barang` : "Titipan"}
       className={cn(
         "rounded-pill bg-ink hover:bg-ink-soft inline-flex min-h-11 items-center gap-2 px-4 text-[13px] font-bold tracking-[0.1em] text-white uppercase min-[420px]:px-5",
         className,
@@ -31,7 +30,8 @@ export function TitipanButton({ className }: { className?: string }) {
           shown > 0 ? "bg-rasp pop text-white" : "bg-white/20 text-white",
         )}
       >
-        {shown}
+        <span aria-hidden="true">{shown}</span>
+        <span className="sr-only">, {shown} barang</span>
       </span>
     </button>
   );

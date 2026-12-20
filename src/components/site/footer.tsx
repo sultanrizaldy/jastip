@@ -7,7 +7,7 @@ import { SocialButtons } from "./socials";
 
 export function Footer({ settings, brands }: { settings: PublicSettings; brands: Brand[] }) {
   const col = "text-[14px] leading-8";
-  const head = "text-subtle mb-3 text-[11px] font-bold tracking-[0.14em] uppercase";
+  const head = "text-muted mb-3 text-[11px] font-bold tracking-[0.14em] uppercase";
   return (
     <footer className="border-line mt-24 border-t bg-white">
       <div className="mx-auto max-w-[1440px] px-[var(--gutter)] py-14">
@@ -19,7 +19,7 @@ export function Footer({ settings, brands }: { settings: PublicSettings; brands:
               toko.
             </p>
             {settings.store.address ? (
-              <p className="text-subtle mt-3 text-[13px]">{settings.store.address}</p>
+              <p className="text-muted mt-3 text-[13px]">{settings.store.address}</p>
             ) : null}
           </div>
           <div className="col-span-1 grid grid-cols-2 gap-8 md:col-span-3 md:grid-cols-3">
@@ -66,7 +66,7 @@ export function Footer({ settings, brands }: { settings: PublicSettings; brands:
             <p className="text-[12px] font-bold tracking-[0.14em] uppercase">Follow along</p>
             <SocialButtons social={settings.social} />
           </div>
-          <p className="text-subtle text-[12px]">© {new Date().getFullYear()} Jastip Premium</p>
+          <p className="text-muted text-[12px]">© {new Date().getFullYear()} Jastip Premium</p>
         </div>
       </div>
     </footer>

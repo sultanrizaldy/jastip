@@ -11,7 +11,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Sneakers", href: "/katalog?category=sneakers" },
   { label: "Slippers", href: "/katalog?category=slippers" },
   { label: "Bags", href: "/katalog?category=bags" },
-  { label: "Brands", href: "/brands" },
+  { label: "Brands", href: "/katalog#brand" },
 ];
 
 export const HELP_ITEMS: NavItem[] = [

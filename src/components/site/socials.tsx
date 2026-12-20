@@ -45,14 +45,14 @@ export function SocialButtons({
       {items.map(({ key, name, handle, Icon, base }) => (
         <li key={key}>
           {social.is_placeholder ? (
-            <span className={cn(pill, "cursor-default opacity-80 hover:bg-transparent")}>
+            <span className={cn(pill, "cursor-default hover:bg-transparent hover:text-inherit")}>
               <Icon size={18} />
-              {name} <span className="opacity-70">@{handle} (contoh)</span>
+              {name} <span className="font-normal">@{handle} (contoh)</span>
             </span>
           ) : (
             <a href={`${base}${handle}`} target="_blank" rel="noopener noreferrer" className={pill}>
               <Icon size={18} />
-              {name} <span className="opacity-70">@{handle}</span>
+              {name} <span className="font-normal">@{handle}</span>
             </a>
           )}
         </li>

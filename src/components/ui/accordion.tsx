@@ -39,6 +39,7 @@ export function Accordion({
             <h3>
               <button
                 type="button"
+                id={`${panelId}-btn`}
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => toggle(item.id)}
@@ -53,6 +54,7 @@ export function Accordion({
             <div
               id={panelId}
               role="region"
+              aria-labelledby={`${panelId}-btn`}
               data-open={isOpen}
               className="acc-panel"
               aria-hidden={!isOpen}

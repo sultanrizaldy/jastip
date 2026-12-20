@@ -390,6 +390,7 @@ export function getShelf(kind: "featured" | "new" | "save", limit = 8) {
 
 /** Dipakai sitemap dan redirect slug. */
 export async function getSlugRedirect(oldSlug: string): Promise<string | null> {
+  if (fixturesEnabled()) return null;
   const db = createPublicClient();
   const { data, error } = await db
     .from("slug_redirects")
@@ -405,4 +406,20 @@ export async function getSlugRedirect(oldSlug: string): Promise<string | null> {
     .eq("is_visible", true)
     .maybeSingle();
   return res.data?.slug ?? null;
+}
+
+/** Harga terkini untuk Titipan. Sengaja tanpa cache: harga dihitung ulang dari database setiap kali. */
+export async function getProductsByIds(ids: string[]): Promise<ProductCardData[]> {
+  if (ids.length === 0) return [];
+  if (fixturesEnabled()) return fixtureCatalog.filter((p) => ids.includes(p.id));
+  const { data, error } = await createPublicClient()
+    .from("v_products_public")
+    .select("*")
+    .eq("is_visible", true)
+    .in("id", ids);
+  if (error) throw error;
+  return z
+    .array(rowSchema)
+    .parse(data ?? [])
+    .map(toCard);
 }

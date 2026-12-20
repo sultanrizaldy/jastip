@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand/wordmark";
-import { IconHeart } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { NAV_ITEMS } from "@/lib/site-nav";
 import { MobileMenu } from "./mobile-menu";
@@ -37,13 +36,6 @@ export function Header() {
         </Link>
         <div className="flex items-center justify-end gap-3">
           <SearchPill className="hidden w-[240px] lg:block" />
-          <Link
-            href="/favorit"
-            aria-label="Favorit"
-            className="border-line-strong hover:bg-bone hidden size-11 place-items-center rounded-full border md:inline-grid"
-          >
-            <IconHeart size={18} />
-          </Link>
           <TitipanButton />
         </div>
       </div>
