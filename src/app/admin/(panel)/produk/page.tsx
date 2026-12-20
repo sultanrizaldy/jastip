@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BulkProductList } from "@/components/admin/bulk-product-list";
 import { PageHead } from "@/components/admin/page-head";
-import { STATUS_LABELS, StatusBadge } from "@/components/admin/status-badge";
-import { ProductImage } from "@/components/catalog/product-image";
+import { STATUS_LABELS } from "@/components/admin/status-badge";
 import { EmptyState } from "@/components/states/empty-state";
 import { ButtonLink } from "@/components/ui/button";
 import { listAdminProducts } from "@/lib/admin/products";
-import { formatRupiah } from "@/lib/format";
 import {
   ADMIN_PAGE_SIZE,
   PRODUCT_STATUSES,
@@ -22,13 +21,6 @@ const href = (f: Partial<AdminFilters>) => {
   const qs = serializeAdminFilters(f);
   return qs ? `/admin/produk?${qs}` : "/admin/produk";
 };
-
-const dateFmt = new Intl.DateTimeFormat("id-ID", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "Asia/Jakarta",
-});
 
 export default async function AdminProductsPage({
   searchParams,
@@ -128,86 +120,7 @@ export default async function AdminProductsPage({
         </EmptyState>
       ) : (
         <>
-          <table className="hidden w-full text-left text-[14px] md:table">
-            <caption className="sr-only">Daftar produk</caption>
-            <thead>
-              <tr className="border-line text-muted border-b text-[12px] tracking-[0.08em] uppercase">
-                <th className="py-3 pr-3 font-bold">Produk</th>
-                <th className="py-3 pr-3 font-bold">Kategori</th>
-                <th className="py-3 pr-3 text-right font-bold">Harga jual</th>
-                <th className="py-3 pr-3 text-right font-bold">Hemat</th>
-                <th className="py-3 pr-3 font-bold">Status</th>
-                <th className="py-3 font-bold">Diperbarui</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id} className="border-line hover:bg-bone/60 border-b">
-                  <td className="py-3 pr-3">
-                    <Link href={`/admin/produk/${r.id}`} className="flex items-center gap-3">
-                      <span className="bg-bone relative block h-14 w-11 shrink-0 overflow-hidden rounded-sm">
-                        {r.coverPath ? (
-                          <ProductImage path={r.coverPath} alt="" sizes="44px" />
-                        ) : null}
-                      </span>
-                      <span>
-                        <span className="text-muted block text-[11px] font-bold tracking-[0.1em] uppercase">
-                          {r.brand}
-                        </span>
-                        <span className="font-semibold">{r.name}</span>
-                        {r.color ? <span className="text-muted"> · {r.color}</span> : null}
-                        {r.imageCount === 0 ? (
-                          <span className="text-rasp ml-2 text-[12px] font-semibold">
-                            tanpa foto
-                          </span>
-                        ) : null}
-                      </span>
-                    </Link>
-                  </td>
-                  <td className="py-3 pr-3">{r.category}</td>
-                  <td className="py-3 pr-3 text-right tabular-nums">
-                    {formatRupiah(r.sellingPrice)}
-                  </td>
-                  <td className="py-3 pr-3 text-right tabular-nums">
-                    {r.savePct ? `${r.savePct}%` : "-"}
-                  </td>
-                  <td className="py-3 pr-3">
-                    <StatusBadge status={r.status} />
-                  </td>
-                  <td className="text-muted py-3">{dateFmt.format(new Date(r.updatedAt))}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          <ul className="space-y-3 md:hidden">
-            {rows.map((r) => (
-              <li key={r.id}>
-                <Link
-                  href={`/admin/produk/${r.id}`}
-                  className="border-line flex gap-3 rounded-lg border p-3"
-                >
-                  <span className="bg-bone relative block h-[88px] w-[70px] shrink-0 overflow-hidden rounded-sm">
-                    {r.coverPath ? <ProductImage path={r.coverPath} alt="" sizes="70px" /> : null}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="text-muted block text-[11px] font-bold tracking-[0.1em] uppercase">
-                      {r.brand}
-                    </span>
-                    <span className="font-display block text-[22px] leading-tight font-semibold">
-                      {r.name}
-                    </span>
-                    <span className="mt-1 flex flex-wrap items-center gap-2">
-                      <StatusBadge status={r.status} />
-                      <span className="text-[14px] font-medium tabular-nums">
-                        {formatRupiah(r.sellingPrice)}
-                      </span>
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <BulkProductList rows={rows} />
 
           {pageCount > 1 ? (
             <nav aria-label="Halaman" className="mt-8 flex items-center justify-between gap-3">

@@ -75,3 +75,15 @@ test("saving in sample mode explains why nothing is stored and keeps the form", 
   await expect(page.getByText(/Mode contoh/).first()).toBeVisible();
   await expect(page.getByLabel("Nama produk")).toHaveValue("Contoh");
 });
+
+test("bulk bar previews price changes and flags large swings", async ({ page }) => {
+  await page.goto("/admin/produk");
+  await page.getByRole("checkbox", { name: /Pilih Adidas Campus 00s/ }).check();
+  await expect(page.getByText("1 dipilih")).toBeVisible();
+  await page.getByRole("button", { name: "Ubah harga" }).click();
+  const preview = page.getByLabel("Pratinjau perubahan harga");
+  await expect(preview).toContainText("Rp610.000");
+  await expect(preview).toContainText("Rp671.000 (+10%)");
+  await page.getByLabel("Jumlah").fill("80");
+  await expect(page.getByText(/berubah lebih dari 50%/)).toBeVisible();
+});
