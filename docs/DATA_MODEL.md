@@ -235,6 +235,8 @@ Satu kunjungan atau putaran belanja ke JPO.
 
 ### 5.5 Marketing (F2)
 
+> Catatan implementasi (migrasi 0101–0105): `bg` memakai enum `marketing_bg` (`blush`, `lav`, `butter`, `ink`, `rasp`). Tujuan tautan (`*_href`) divalidasi di basis data: hanya `/…` atau `https://…`. `utm_links` hanya bisa dibaca admin; rute `/go/{kode}` memakai service role. `events` hanya ditulis lewat server (service role); admin `owner` dan `editor` membaca. `batches` yang berstatus `open` atau `closed` boleh dibaca publik untuk hitung mundur.
+
 Semua tabel marketing punya: `is_active bool`, `starts_at?`, `ends_at?`, `sort_order int`, `created_by`, `updated_by`. Modul tampil bila `is_active` dan sekarang berada di antara `starts_at` dan `ends_at`. Isi lengkap dan aturan tampil ada di [MARKETING.md](./MARKETING.md).
 
 #### `announcements`
