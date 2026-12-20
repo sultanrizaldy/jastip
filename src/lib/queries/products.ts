@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { PAGE_SIZE, type CatalogFilters } from "../schemas/filters";
 import { createPublicClient } from "../supabase/public";
+import { fixtureCatalog, fixtureDetail, fixtureList, fixturesEnabled } from "../fixtures";
 import { TAGS, cached } from "./cache";
 
 // ---- Row schema: v_products_public (migration 0006). Validated at the boundary.
@@ -191,6 +192,7 @@ async function listProductsUncached(filters: CatalogFilters): Promise<ProductPag
 }
 
 export function listProducts(filters: CatalogFilters): Promise<ProductPage> {
+  if (fixturesEnabled()) return Promise.resolve(fixtureList(filters));
   return cached(listProductsUncached, ["list-products", JSON.stringify(filters)], {
     tags: [TAGS.products],
     revalidate: 60,
@@ -299,6 +301,7 @@ async function getProductBySlugUncached(slug: string): Promise<ProductDetail | n
 }
 
 export function getProductBySlug(slug: string): Promise<ProductDetail | null> {
+  if (fixturesEnabled()) return Promise.resolve(fixtureDetail(slug));
   return cached(getProductBySlugUncached, ["product", slug], {
     tags: [TAGS.products],
     revalidate: 300,
@@ -334,6 +337,14 @@ export function getRelatedProducts(
   p: { id: string; brand: { id: string }; category: { id: string } },
   limit = 8,
 ) {
+  if (fixturesEnabled()) {
+    return Promise.resolve(
+      fixtureCatalog
+        .filter((x) => x.id !== p.id && x.status === "available")
+        .filter((x) => x.brand.id === p.brand.id || x.category.id === p.category.id)
+        .slice(0, limit),
+    );
+  }
   return cached(getRelatedUncached, ["related", p.id, String(limit)], {
     tags: [TAGS.products],
     revalidate: 300,
@@ -359,6 +370,18 @@ async function getShelfUncached(
 }
 
 export function getShelf(kind: "featured" | "new" | "save", limit = 8) {
+  if (fixturesEnabled()) {
+    const list = fixtureCatalog.filter((x) => x.status === "available");
+    const picked =
+      kind === "featured"
+        ? list.filter((x) => x.isFeatured)
+        : kind === "new"
+          ? list.filter((x) => x.isNew)
+          : list
+              .filter((x) => x.price.savePct !== null)
+              .sort((a, b) => b.price.savePct! - a.price.savePct!);
+    return Promise.resolve(picked.slice(0, limit));
+  }
   return cached(getShelfUncached, ["shelf", kind, String(limit)], {
     tags: [TAGS.products],
     revalidate: 60,
@@ -367,6 +390,7 @@ export function getShelf(kind: "featured" | "new" | "save", limit = 8) {
 
 /** Dipakai sitemap dan redirect slug. */
 export async function getSlugRedirect(oldSlug: string): Promise<string | null> {
+  if (fixturesEnabled()) return null;
   const db = createPublicClient();
   const { data, error } = await db
     .from("slug_redirects")
@@ -382,4 +406,20 @@ export async function getSlugRedirect(oldSlug: string): Promise<string | null> {
     .eq("is_visible", true)
     .maybeSingle();
   return res.data?.slug ?? null;
+}
+
+/** Harga terkini untuk Titipan. Sengaja tanpa cache: harga dihitung ulang dari database setiap kali. */
+export async function getProductsByIds(ids: string[]): Promise<ProductCardData[]> {
+  if (ids.length === 0) return [];
+  if (fixturesEnabled()) return fixtureCatalog.filter((p) => ids.includes(p.id));
+  const { data, error } = await createPublicClient()
+    .from("v_products_public")
+    .select("*")
+    .eq("is_visible", true)
+    .in("id", ids);
+  if (error) throw error;
+  return z
+    .array(rowSchema)
+    .parse(data ?? [])
+    .map(toCard);
 }

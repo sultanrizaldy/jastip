@@ -4,12 +4,12 @@ const rupiahFormatter = new Intl.NumberFormat("id-ID", {
   maximumFractionDigits: 0,
 });
 
-/** Format integer rupiah, mis. 610000 -> "Rp 610.000". Satu-satunya pintu format harga. */
+/** Format integer rupiah, mis. 610000 -> "Rp610.000" (DESIGN 7). Satu-satunya pintu format harga. */
 export function formatRupiah(amount: number): string {
   if (!Number.isInteger(amount)) {
     throw new RangeError(`Harga harus bilangan bulat rupiah, dapat: ${amount}`);
   }
-  return rupiahFormatter.format(amount).replace(/\u00a0/g, " ");
+  return rupiahFormatter.format(amount).replace(/\s/g, "");
 }
 
 /** Persen hemat dibulatkan ke bawah. Kosong jika tidak ada penghematan. */
@@ -28,7 +28,5 @@ export function slugify(input: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-/** Rupiah tanpa spasi ("Rp610.000"), untuk pesan WhatsApp. */
-export function formatRupiahCompact(amount: number): string {
-  return formatRupiah(amount).replace(/\s/g, "");
-}
+/** Alias lama untuk pesan WhatsApp; formatnya sama dengan `formatRupiah`. */
+export const formatRupiahCompact = formatRupiah;

@@ -1,0 +1,56 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const noOverflow = (page: import("@playwright/test").Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+
+for (const path of ["/", "/katalog", "/produk/adidas-campus-00s"]) {
+  test(`${path} has no a11y violations or horizontal overflow`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    expect(await noOverflow(page)).toBe(true);
+    const results = await new AxeBuilder({ page }).exclude(".font-hand").analyze();
+    expect(results.violations).toEqual([]);
+  });
+}
+
+test("catalog filters live in the URL and agree with the grid", async ({ page }) => {
+  await page.goto("/katalog?brand=adidas");
+  const showing = await page.getByText(/^Showing \d+ of \d+$/).textContent();
+  const [, shown, total] = showing!.match(/Showing (\d+) of (\d+)/)!;
+  expect(shown).toBe(total);
+  const cards = await page.locator("ul li article, ul li a[href^='/produk/']").count();
+  expect(cards).toBeGreaterThan(0);
+  await expect(page.getByRole("link", { name: "Hapus filter Adidas" })).toBeVisible();
+  await page.getByRole("link", { name: "Clear all" }).click();
+  await expect(page).toHaveURL(/\/katalog$/);
+});
+
+test("unknown product returns 404", async ({ page }) => {
+  const res = await page.goto("/produk/tidak-ada");
+  expect(res?.status()).toBe(404);
+});
+
+test("add to Titipan, then send via WhatsApp with server-priced message", async ({ page }) => {
+  await page.goto("/produk/adidas-campus-00s");
+  // size is required when the product has variants
+  await page.getByRole("button", { name: "Add to Titipan" }).click();
+  await expect(page.getByText("Pilih ukuran dulu, atau tanya admin.")).toBeVisible();
+  await page.getByRole("button", { name: "38", exact: true }).click();
+  await page.getByRole("button", { name: "Add to Titipan" }).click();
+  await page.getByRole("button", { name: /Titipan.*1 barang/ }).click();
+
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText("Estimated total (1 items)")).toBeVisible();
+  await expect(dialog.getByText("Rp610.000").first()).toBeVisible();
+
+  const send = dialog.getByRole("link", { name: /Send to admin via WhatsApp/ });
+  await expect(send).toHaveAttribute("href", /^https:\/\/wa\.me\/6285121804117\?text=/);
+  const href = decodeURIComponent((await send.getAttribute("href"))!);
+  expect(href).toContain("Adidas Campus 00s (Green) · size 38 · 1x · Rp610.000");
+  expect(href).toContain("Estimasi total: Rp610.000");
+
+  const results = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();
+  expect(results.violations).toEqual([]);
+});

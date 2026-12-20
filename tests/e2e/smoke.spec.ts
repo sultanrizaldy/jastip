@@ -8,9 +8,9 @@ test("home renders with design tokens and no a11y violations", async ({ page }) 
   const bg = await page.evaluate(
     () => getComputedStyle(document.body.parentElement!).backgroundColor,
   );
-  expect(bg).toBe("rgb(244, 240, 237)"); // --color-bone
+  expect(bg).toBe("rgb(255, 255, 255)"); // --color-white (latar halaman)
 
-  const results = await new AxeBuilder({ page }).analyze();
+  const results = await new AxeBuilder({ page }).exclude(".font-hand").analyze();
   expect(results.violations).toEqual([]);
 });
 

@@ -68,7 +68,7 @@
 }
 
 html {
-  background: var(--color-bone);
+  background: var(--color-white);
   color: var(--color-ink);
   -webkit-text-size-adjust: 100%;
 }
@@ -104,4 +104,215 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ------------------------------------------------------------------ gerak (DESIGN 6) */
+/* Hanya transform, opacity, clip-path, stroke-dashoffset, grid-template-rows. */
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes reveal-clip {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes sheet-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes sheet-in-bottom {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Ring dan garis pena: path dengan pathLength="1". */
+.draw-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.draw-path.in,
+.in .draw-path {
+  animation: draw 700ms var(--ease-out) 200ms forwards;
+}
+.draw-path-fast.in,
+.in .draw-path-fast {
+  animation-duration: 500ms;
+  animation-delay: 0ms;
+}
+
+.hand-reveal {
+  clip-path: inset(0 100% 0 0);
+}
+.hand-reveal.in,
+.in .hand-reveal {
+  animation: reveal-clip 500ms var(--ease-out) 900ms forwards;
+}
+
+/* Scroll reveal: komponen <Reveal> menambah .in sekali saat terlihat. */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 400ms var(--ease-out),
+    transform 400ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+.skeleton {
+  background: linear-gradient(100deg, #ece4e8 30%, #f8f5f6 50%, #ece4e8 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.marquee-track {
+  animation: marquee 14s linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+.sticker-spin {
+  animation: spin 14s linear infinite;
+  transform-origin: 50% 50%;
+}
+.sticker:hover .sticker-spin,
+.sticker:focus-within .sticker-spin {
+  animation-play-state: paused;
+}
+
+.pop {
+  animation: pop 320ms var(--ease-pop);
+}
+
+/* Aksordion: grid-template-rows 0fr -> 1fr */
+.acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 240ms var(--ease-out);
+}
+.acc-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.acc-panel > div {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Reduced motion: keadaan akhir langsung tampil, hal yang berulang berhenti. */
+@media (prefers-reduced-motion: reduce) {
+  .draw-path {
+    stroke-dashoffset: 0;
+  }
+  .hand-reveal {
+    clip-path: none;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .skeleton {
+    background: #ece4e8;
+  }
+  .marquee-track,
+  .sticker-spin {
+    animation: none;
+  }
+}
+
+@media (scripting: none) {
+  .reveal,
+  .hand-reveal {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
+  .draw-path {
+    stroke-dashoffset: 0;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

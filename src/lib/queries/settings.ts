@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { createPublicClient } from "../supabase/public";
+import { fixtureSettings, fixturesEnabled } from "../fixtures";
 import { TAGS, cached } from "./cache";
 
 const storeSchema = z.object({
@@ -52,7 +53,9 @@ async function getPublicSettingsUncached(): Promise<PublicSettings> {
   };
 }
 
-export const getPublicSettings = cached(getPublicSettingsUncached, ["public-settings"], {
+const getPublicSettingsCached = cached(getPublicSettingsUncached, ["public-settings"], {
   tags: [TAGS.settings],
   revalidate: 300,
 });
+export const getPublicSettings = (): Promise<PublicSettings> =>
+  fixturesEnabled() ? Promise.resolve(fixtureSettings) : getPublicSettingsCached();
