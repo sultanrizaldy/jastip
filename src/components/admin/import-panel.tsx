@@ -64,6 +64,8 @@ export function ImportPanel() {
           >
             Unduh templat CSV
           </a>
+          {/* Unduhan berkas (route handler), bukan halaman: <a> biasa disengaja. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a
             className="rounded-pill border-line-strong inline-flex h-11 items-center border px-5 text-[13px] font-bold"
             href="/admin/produk/ekspor"
