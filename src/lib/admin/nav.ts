@@ -16,6 +16,15 @@ export const ADMIN_NAV: AdminNavItem[] = [
       { label: "Impor dan ekspor", href: "/admin/produk/impor" },
     ],
   },
+  {
+    label: "Katalog",
+    href: "/admin/katalog/brand",
+    children: [
+      { label: "Brand", href: "/admin/katalog/brand" },
+      { label: "Kategori", href: "/admin/katalog/kategori" },
+      { label: "Tag", href: "/admin/katalog/tag" },
+    ],
+  },
 ];
 
 /** Lima tab bawah di mobile. Tab fase berikutnya muncul bersama fiturnya. */

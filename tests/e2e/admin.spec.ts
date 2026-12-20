@@ -17,7 +17,14 @@ test("login shows a neutral confirmation and is a11y clean", async ({ page }) =>
   expect(results.violations).toEqual([]);
 });
 
-for (const path of ["/admin", "/admin/produk", "/admin/produk?status=draft"]) {
+for (const path of [
+  "/admin",
+  "/admin/produk",
+  "/admin/produk?status=draft",
+  "/admin/katalog/brand",
+  "/admin/katalog/kategori",
+  "/admin/katalog/tag",
+]) {
   test(`${path} is a11y clean without horizontal overflow`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -122,4 +129,26 @@ test("import page is a11y clean", async ({ page }) => {
   await page.goto("/admin/produk/impor");
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
+});
+
+test("taxonomy: unknown kind is a 404, form validates and sample mode keeps the sheet open", async ({
+  page,
+}) => {
+  const bad = await page.goto("/admin/katalog/warna");
+  expect(bad?.status()).toBe(404);
+
+  await page.goto("/admin/katalog/brand");
+  await page.getByRole("button", { name: "Tambah brand" }).first().click();
+  await page.getByLabel("Nama").fill("Brand Contoh Baru");
+  await expect(page.getByLabel("Slug")).toHaveValue("brand-contoh-baru");
+  await page.getByRole("button", { name: "Simpan" }).click();
+  await expect(page.getByText(/Mode contoh/)).toBeVisible();
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+});
+
+test("taxonomy: items in use cannot be deleted", async ({ page }) => {
+  await page.goto("/admin/katalog/kategori");
+  const firstDelete = page.getByRole("button", { name: "Hapus" }).first();
+  await expect(firstDelete).toBeDisabled();
 });
