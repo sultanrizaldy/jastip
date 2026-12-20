@@ -70,6 +70,19 @@ Kode epik: **E{fase}.{nomor}**. Ketergantungan ditulis di kolom terakhir. "Desai
 | E1.19 | Hardening: uji a11y, Lighthouse CI, uji in-app browser IG/TikTok, anggaran bundel | TESTING | n/a | semua |
 | E1.20 | Cutover: impor produksi, redirect, arsip v1 | MIGRATION §10 | n/a | E1.19 |
 
+**Status build (kode di PR yang sedang ditinjau):**
+
+| Epik | Status | Catatan |
+|---|---|---|
+| E1.1–E1.3, E1.16 | ✔ kode, diuji di Postgres lokal | Belum dijalankan terhadap proyek Supabase asli |
+| E1.4–E1.9, E1.11, E1.17 | ✔ kode dan uji | Diuji dengan data contoh (`JASTIP_FIXTURES=1`) |
+| E1.10 Favorit | ◐ tombol hati di kartu dan produk; **halaman Saved belum** | Layar Saved belum didesain |
+| E1.12, E1.13, E1.15 | ✔ kode dan uji | Login, simpan, unggah foto, dan impor sungguhan menunggu Supabase |
+| E1.14 | ✔ aksi massal, brand/kategori/tag, tampilan tersimpan | Layar brand/kategori/tag dibangun dengan pola A2 tanpa desain khusus: **perlu ditinjau pemilik** |
+| E1.18 | ◐ Vercel Analytics + Speed Insights (lapis performa) | Event bisnis adalah F2 (ANALYTICS §2). **Kebijakan privasi dan Syarat belum**: butuh desain dan tinjauan hukum |
+| E1.19 | ◐ a11y, bundel, Lighthouse CI, uji in-app (emulasi UA) ada | Bundel 156 KB vs target 150 KB (TESTING §6). Uji di aplikasi IG/TikTok sungguhan dan Lighthouse pada produksi belum |
+| E1.20 | ○ menunggu Supabase dan domain | Prasyarat dan urutan di MIGRATION §10 |
+
 **Selesai bila:** semua kriteria F1 di PRD bagian 7 terpenuhi. Rilis ini menggantikan v1.
 
 ### F2 · Marketing dan pertumbuhan
