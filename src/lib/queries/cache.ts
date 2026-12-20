@@ -6,6 +6,7 @@ export const TAGS = {
   product: (id: string) => `product:${id}`,
   taxonomy: "taxonomy",
   settings: "settings",
+  marketing: "marketing",
 } as const;
 
 /** Membungkus pembacaan publik dengan cache bertag. `revalidate` dalam detik. */

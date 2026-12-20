@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { storageUrl } from "@/lib/images";
+import { storageUrl, type ImageBucket } from "@/lib/images";
 
 /**
  * Foto produk dari path Storage. Path yang diawali "/" dianggap berkas lokal (galeri dev, placeholder).
@@ -12,6 +12,7 @@ export function ProductImage({
   sizes,
   priority,
   className,
+  bucket,
 }: {
   path: string;
   blur?: string | null;
@@ -19,9 +20,11 @@ export function ProductImage({
   sizes: string;
   priority?: boolean;
   className?: string;
+  /** Default `product-images`; konten marketing memakai `marketing-assets`. */
+  bucket?: ImageBucket;
 }) {
   const local = path.startsWith("/");
-  const src = local ? path : storageUrl(path);
+  const src = local ? path : storageUrl(path, bucket);
   return (
     <Image
       src={src}

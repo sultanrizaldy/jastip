@@ -4,25 +4,32 @@ import { CategoryTile, ShopAllTile, StepCard } from "@/components/catalog/tiles"
 import { Faq } from "@/components/home/faq";
 import { FollowAlong } from "@/components/home/follow-along";
 import { Hero } from "@/components/home/hero";
+import { HeroCarousel } from "@/components/marketing/hero-carousel";
+import { HeroSlideView } from "@/components/marketing/hero-slide";
+import { HighlightsRow } from "@/components/marketing/highlights-row";
+import { PromoBannerView } from "@/components/marketing/promo-banner";
 import { Highlights } from "@/components/home/highlights";
 import { Section, SectionHead } from "@/components/home/section";
 import { TrustStrip } from "@/components/home/trust-strip";
 import { Reveal } from "@/components/brand/reveal";
+import { getHomeMarketing } from "@/lib/queries/marketing";
 import { getShelf, listProducts } from "@/lib/queries/products";
 import { getPublicSettings } from "@/lib/queries/settings";
 import { listBrands, listCategories } from "@/lib/queries/taxonomy";
 import { parseCatalogFilters } from "@/lib/schemas/filters";
 
 export default async function HomePage() {
-  const [settings, categories, brands, featured, fresh, savings, all] = await Promise.all([
-    getPublicSettings(),
-    listCategories(),
-    listBrands(),
-    getShelf("featured", 12),
-    getShelf("new", 8),
-    getShelf("save", 4),
-    listProducts(parseCatalogFilters({})),
-  ]);
+  const [settings, categories, brands, featured, fresh, savings, all, marketing] =
+    await Promise.all([
+      getPublicSettings(),
+      listCategories(),
+      listBrands(),
+      getShelf("featured", 12),
+      getShelf("new", 8),
+      getShelf("save", 4),
+      listProducts(parseCatalogFilters({})),
+      getHomeMarketing(),
+    ]);
   const maxDiscount = all.items.reduce<number | null>(
     (m, p) => (p.price.discountPct && p.price.discountPct > (m ?? 0) ? p.price.discountPct : m),
     null,
@@ -58,10 +65,32 @@ export default async function HomePage() {
       })),
   ];
 
+  const banner = (slot: 1 | 2 | 3) => {
+    const b = marketing.banners.find((x) => x.slot === slot);
+    return b ? <PromoBannerView banner={b} /> : null;
+  };
+
   return (
     <>
-      <Hero products={featured.filter((p) => p.cover).slice(0, 3)} maxDiscount={maxDiscount} />
-      <Highlights items={highlights} />
+      {marketing.hero.length > 0 ? (
+        <>
+          <h1 className="sr-only">{settings.store.name}: jasa titip dari outlet</h1>
+          <HeroCarousel
+            slides={marketing.hero.map((h, i) => ({
+              id: h.id,
+              tab: h.tabLabel,
+              node: <HeroSlideView slide={h} product={h.product} priority={i === 0} />,
+            }))}
+          />
+        </>
+      ) : (
+        <Hero products={featured.filter((p) => p.cover).slice(0, 3)} maxDiscount={maxDiscount} />
+      )}
+      {marketing.highlights.length > 0 ? (
+        <HighlightsRow items={marketing.highlights} />
+      ) : (
+        <Highlights items={highlights} />
+      )}
       <TrustStrip points={settings.trustPoints} />
 
       <Section>
@@ -75,6 +104,7 @@ export default async function HomePage() {
           <ProductGrid products={fresh.slice(0, 4)} />
         </Reveal>
       </Section>
+      {banner(1)}
 
       {savings.length > 0 ? (
         <Section tone="bone">
@@ -90,6 +120,7 @@ export default async function HomePage() {
           </p>
         </Section>
       ) : null}
+      {banner(2)}
 
       <Section>
         <SectionHead title="Shop by category" italic="category" />
@@ -125,6 +156,7 @@ export default async function HomePage() {
         </div>
       </Section>
 
+      {banner(3)}
       <Section>
         <SectionHead title="Follow along" italic="along" />
         <FollowAlong social={settings.social} photos={fresh} />

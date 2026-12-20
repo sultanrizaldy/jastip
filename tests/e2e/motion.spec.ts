@@ -51,7 +51,8 @@ test("toast fades out before it is removed", async ({ page }) => {
   const toast = page.getByText("Disimpan ke Saved");
   await expect(toast).toBeVisible();
   const box = toast.locator("xpath=..");
-  await expect.poll(() => animName(box), { timeout: 5000 }).toBe("toast-out");
+  // The fade lasts 200 ms, so poll fast enough to see it.
+  await expect.poll(() => animName(box), { timeout: 5000, intervals: [50] }).toBe("toast-out");
   await expect(toast).toHaveCount(0);
 });
 

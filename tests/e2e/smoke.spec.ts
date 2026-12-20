@@ -3,7 +3,8 @@ import { expect, test } from "@playwright/test";
 
 test("home renders with design tokens and no a11y violations", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Outlet");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("jasa titip");
+  await expect(page.getByRole("heading", { level: 2, name: /Titip dari/ })).toContainText("Outlet");
 
   const bg = await page.evaluate(
     () => getComputedStyle(document.body.parentElement!).backgroundColor,

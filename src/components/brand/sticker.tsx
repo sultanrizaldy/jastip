@@ -20,7 +20,9 @@ export function Sticker({
   label?: string;
 }) {
   const id = useId();
-  const text = `${ringText} `.repeat(3);
+  // Teks melingkar harus pas satu putaran (lingkar ~283 unit), apa pun panjang teks dari admin.
+  const repeats = Math.max(1, Math.round(30 / (ringText.length + 1)));
+  const text = `${ringText} `.repeat(repeats).trimEnd();
   return (
     <div
       className={cn("sticker relative inline-grid place-items-center", className)}
@@ -48,7 +50,9 @@ export function Sticker({
             letterSpacing="2.2"
             fill="var(--color-ink)"
           >
-            <textPath href={`#${id}`}>{text}</textPath>
+            <textPath href={`#${id}`} textLength="280" lengthAdjust="spacing">
+              {text}
+            </textPath>
           </text>
         </g>
       </svg>
