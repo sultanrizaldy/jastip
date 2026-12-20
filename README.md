@@ -1,5 +1,8 @@
 # Jastip Premium — Static Site
 
+> **Rebuild sedang direncanakan (Jastip Premium v2, Next.js + Supabase).** Semua rencana ada di [`docs/`](./docs/README.md). README di bawah menjelaskan situs lama (v1) yang masih live dan akan dipindahkan ke `legacy/` saat scaffold dibuat (F0).
+
+
 Website katalog jastip (jasa titip) Jakarta Premium Outlet.
 Live: https://jastippremium.netlify.app
 
