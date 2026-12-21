@@ -8,6 +8,7 @@ import { deleteImage, registerImage, reorderImages } from "@/lib/actions/product
 import { compressImage } from "@/lib/admin/compress";
 import type { AdminProductDetail } from "@/lib/admin/products";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
+import { RingEditor } from "./ring-editor";
 
 type Img = AdminProductDetail["images"][number];
 type Job = { id: number; name: string; state: "uploading" | "done" | "failed"; file: File };
@@ -29,6 +30,7 @@ export function PhotoManager({
   const [jobs, setJobs] = useState<Job[]>([]);
   const input = useRef<HTMLInputElement>(null);
   const seq = useRef(0);
+  const [editing, setEditing] = useState<string | null>(null);
 
   async function upload(job: Job) {
     if (!productId) return;
@@ -175,6 +177,14 @@ export function PhotoManager({
                 </button>
                 <button
                   type="button"
+                  onClick={() => setEditing(img.id)}
+                  aria-label={`Ring dan catatan foto ${i + 1}`}
+                  className="border-line-strong inline-flex min-h-11 items-center rounded-full border px-3 text-[12px] font-semibold"
+                >
+                  {img.ring || img.handNote ? "Ring ✓" : "Ring"}
+                </button>
+                <button
+                  type="button"
                   onClick={() => void remove(img)}
                   className="text-rasp inline-flex min-h-11 items-center px-2 text-[12px] font-semibold underline underline-offset-4"
                 >
@@ -185,6 +195,17 @@ export function PhotoManager({
           ))}
         </ol>
       ) : null}
+      {images.map((img) =>
+        editing === img.id ? (
+          <RingEditor
+            key={img.id}
+            image={img}
+            open
+            onOpenChange={(o) => !o && setEditing(null)}
+            onSaved={(next) => setImages((cur) => cur.map((x) => (x.id === next.id ? next : x)))}
+          />
+        ) : null,
+      )}
     </div>
   );
 }

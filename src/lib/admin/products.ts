@@ -223,7 +223,7 @@ export async function getAdminProduct(id: string): Promise<AdminProductDetail | 
       updatedAt: p.publishedAt ?? "2026-12-01T00:00:00Z",
       variants: ["37", "38", "39"].map((sizeLabel) => ({ sizeLabel, state: "in_stock" as const })),
       images: p.cover
-        ? [{ id: `${p.id}-1`, path: p.cover.path, alt: null, handNote: null, ring: null }]
+        ? [{ id: `1${p.id.slice(1)}`, path: p.cover.path, alt: null, handNote: null, ring: null }]
         : [],
     };
   }

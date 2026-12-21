@@ -92,18 +92,38 @@ Kode epik: **E{fase}.{nomor}**. Ketergantungan ditulis di kolom terakhir. "Desai
 | E2.1 | Migrasi 0101–0105: koleksi, batch, modul marketing, promosi, `events`, `daily_stats`, `utm_links`, FAQ, halaman statis | DATA_MODEL | n/a | F1 |
 | E2.2 | Konten berjadwal (`revalidate: 60`, `revalidateTag`) dan fungsi "tayang pada waktu T" | ARCHITECTURE §7 | n/a | E2.1 |
 | E2.3 | Modul beranda: announcement, hero (template A/B/C), banner, highlight | MARKETING §3 | ✔ | E2.2 |
-| E2.4 | Editor marketing di admin + pratinjau + penjadwalan | ADMIN §7 | ○ | E2.3 |
+| E2.4 | Editor marketing di admin + pratinjau + penjadwalan | ADMIN §7 | ✔ A7–A8 | E2.3 |
 | E2.5 | `/bio` dan editor tombol | MARKETING §3 | ✔ | E2.2 |
-| E2.6 | Link kampanye `/go/{kode}`, UTM, baris "Source" di pesan WhatsApp | MARKETING, ANALYTICS | ○ | E2.1 |
+| E2.6 | Link kampanye `/go/{kode}`, UTM, baris "Source" di pesan WhatsApp | MARKETING, ANALYTICS | ✔ A8 | E2.1 |
 | E2.7 | Kartu share dengan `next/og` (story, feed, preview link) | MARKETING §3 | ✔ | E1.8 |
-| E2.8 | Promosi dan harga efektif, label otomatis, "Last call" | MARKETING §4 | ○ | E2.1 |
-| E2.9 | Koleksi sebagai kampanye, halaman brand, halaman koleksi | MARKETING §6 | ○ | E2.1 |
-| E2.10 | Search overlay (FTS + pg_trgm, saran, terpopuler) | PRD A7 | ○ | E1.7 |
+| E2.8 | Promosi dan harga efektif, label otomatis, "Last call" | MARKETING §4 | ✔ A9 | E2.1 |
+| E2.9 | Koleksi sebagai kampanye, halaman brand, halaman koleksi | MARKETING §6 | ◐ admin ✔ A9 (belum dibangun), publik ✔ S2 dibangun (koleksi berakhir 404, tidak ada banner "sudah berakhir") | E2.1 |
+| E2.10 | Search overlay (FTS + pg_trgm, saran, terpopuler) | PRD A7 | ✔ S1 disetujui, dibangun | E1.7 |
 | E2.11 | Status stok per produk dan varian, "Notify me" | PRD B6 | ✔ | E2.1 |
 | E2.12 | Penanda ring di editor foto dan render di publik | ADMIN §6, DESIGN | ✔ | E1.13 |
-| E2.13 | Pengaturan (WhatsApp, sosial, info toko), FAQ dan halaman statis | ADMIN §11 | ○ | E2.1 |
-| E2.14 | Dashboard ringkas (klik per kanal, produk terpopuler) | ADMIN §5, ANALYTICS | ○ | E2.6 |
-| E2.15 | Filter ukuran terstruktur dan "terakhir dilihat" | PRD A11, A10 | ○ | E2.1 |
+| E2.13 | Pengaturan (WhatsApp, sosial, info toko), FAQ dan halaman statis | ADMIN §11 | ✔ S4 publik dan S5 admin (pengaturan, FAQ, halaman statis dengan kunci tinjauan hukum); layar brand/kategori/tag sudah ada sejak F1 | E2.1 |
+| E2.14 | Dashboard ringkas (klik per kanal, produk terpopuler) | ADMIN §5, ANALYTICS | ✔ A1 | E2.6 |
+| E2.15 | Filter ukuran terstruktur dan "terakhir dilihat" | PRD A11, A10 | ◐ S3 dibangun: filter ukuran, Tersimpan, terakhir dilihat; kartu "Ukuran ..." menunggu kolom ukuran di view | E2.1 |
+
+**Status build F2 (branch `claude/f2-marketing`):**
+
+| Epik | Status | Catatan |
+|---|---|---|
+| E2.1 | ✔ migrasi 0101–0105 + tes RLS di Postgres lokal | Belum dijalankan terhadap Supabase asli. Catatan implementasi ada di DATA_MODEL §5.5 |
+| E2.2 | ✔ aturan tayang (`lib/marketing/schedule.ts`), `revalidate: 60`, batas jumlah tayang | Editor admin memanggil `revalidateTag(marketing)` |
+| E2.3 | ✔ announcement, hero A/B/C, banner, highlight di beranda | Di mode contoh isinya dari fixture |
+| E2.4 | ✔ editor announcement, hero, banner, highlight, `/bio` dengan jadwal, urutan, batas tayang, unggah foto | Pratinjau terpisah belum ada: hasilnya dilihat di situs |
+| E2.5 | ✔ halaman `/bio` + editor tombol | Klik dicatat (`bio_click`) |
+| E2.6 | ◐ link kampanye `/go/{kode}` + pembuat link + salin + QR PNG dan SVG + klik 7 dan 30 hari; pelacak klien anonim (`page_view`, `product_view`, `wa_click`, `share`, `bio_click`, `banner_click`) dengan UTM sesi 30 menit dan dukungan DNT dan GPC | **Belum:** baris "Source" di pesan WhatsApp, event `search` dan `follow_click`, kata kunci tanpa hasil. Pelacak dimuat saat browser idle (maks 4 dtk), jadi pengunjung yang pergi sebelum itu tidak tercatat |
+| E2.7 | ✔ kartu share story, feed, link preview; tombol di produk dan admin | Font Cormorant, Hanken, Reenie dibundel di `src/assets/fonts` |
+| E2.8 | ◐ promosi potongan harga (persen atau nominal; cakupan semua, brand, kategori, koleksi manual, produk; prioritas; tumpuk; jadwal; pratinjau dampak dan tabrakan) dihitung di server pada setiap pembacaan harga | **Belum:** promo fee (gratis fee, potongan fee) menunggu Titipan F3; label otomatis "Last call"; peringatan harga di bawah harga toko + fee. Urutan dan filter harga di katalog masih memakai `effective_price` dari view, jadi belum memperhitungkan promosi |
+| E2.9 | ◐ editor koleksi (manual dan pintar, jadwal, SEO), halaman koleksi dan brand | **Belum:** unggah sampul koleksi; koleksi berakhir 404 tanpa banner "sudah berakhir"; cakupan promosi "koleksi" hanya mengenali koleksi manual |
+| E2.10 | ✔ search overlay | |
+| E2.11 | ◐ "Notify me" lewat WhatsApp, tanpa menyimpan nomor | Pencatatan permintaan restock (tabel `restock_requests`) ada di F3 karena memuat data pribadi |
+| E2.12 | ✔ editor ring dan catatan di admin, render publik | Satuan DB per mil; publik memakai persen |
+| E2.13 | ✔ FAQ, halaman statis (kunci tinjauan hukum), pengaturan toko dan sosial | Teks Privasi dan Syarat belum ada: butuh tinjauan hukum |
+| E2.14 | ◐ dashboard: klik WA 7 dan 30 hari, sesi, tingkat klik WA, per kanal, produk paling diminati, kampanye, klik modul marketing, ringkasan modul tayang | **Belum:** kartu batch dan "perlu tindakan" (F3), kesehatan katalog lanjutan, aktivitas. Rekap hari ini dan kemarin dihitung ulang saat dashboard dibuka; belum ada job harian |
+| E2.15 | ◐ filter ukuran, Tersimpan, terakhir dilihat | Kartu "Ukuran ..." menunggu kolom ukuran di view |
 
 **Selesai bila:** admin membuat kampanye lengkap tanpa developer dan klik WhatsApp per kanal terlihat.
 

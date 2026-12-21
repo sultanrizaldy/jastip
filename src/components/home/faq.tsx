@@ -1,7 +1,7 @@
 import { Accordion } from "@/components/ui/accordion";
 import { IconWhatsApp } from "@/components/ui/icons";
 
-const ITEMS = [
+const FALLBACK = [
   {
     id: "bayar",
     title: "Kapan aku bayar?",
@@ -26,14 +26,18 @@ const ITEMS = [
   },
 ];
 
-export function Faq({ channelUrl }: { channelUrl: string | null }) {
+export function Faq({
+  channelUrl,
+  items,
+}: {
+  channelUrl: string | null;
+  /** Dari admin (maksimal empat). Kosong berarti pakai teks bawaan. */
+  items?: { id: string; title: string; content: string }[];
+}) {
+  const list = items && items.length > 0 ? items : FALLBACK;
   return (
     <div className="grid gap-10 md:grid-cols-[1.4fr_1fr] md:gap-16">
-      <Accordion
-        items={ITEMS.map((i) => ({ ...i, title: i.title }))}
-        defaultOpen={["bayar"]}
-        multiple={false}
-      />
+      <Accordion items={list} defaultOpen={list[0] ? [list[0].id] : []} multiple={false} />
       <div className="bg-bone rounded-lg p-7 md:p-9">
         <h3 className="font-display text-[34px] leading-none font-semibold">
           Drop <i className="text-rasp">alerts</i>

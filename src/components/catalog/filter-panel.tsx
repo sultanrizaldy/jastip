@@ -11,6 +11,15 @@ export interface FacetOption {
   name: string;
 }
 
+/** Ukuran yang bisa difilter: sepatu dan sandal (EU), pakaian. Tas tidak punya ukuran. */
+const SIZE_GROUPS = [
+  {
+    label: "Sepatu dan sandal (EU)",
+    sizes: ["36", "37", "38", "39", "40", "41", "42", "43", "44", "45"],
+  },
+  { label: "Pakaian", sizes: ["S", "M", "L", "XL"] },
+] as const;
+
 const PRICE_PRESETS = [
   { label: "Under Rp500rb", min: undefined, max: 500_000 },
   { label: "Rp500rb – 1jt", min: 500_000, max: 1_000_000 },
@@ -56,7 +65,7 @@ export function FilterPanel({
     >
       <Accordion
         multiple
-        defaultOpen={["category", "brand", "price"]}
+        defaultOpen={["category", "size", "brand", "price"]}
         items={[
           {
             id: "category",
@@ -70,6 +79,39 @@ export function FilterPanel({
                     checked={filters.category?.includes(c.slug) ?? false}
                     onChange={() => go({ category: toggle(filters.category, c.slug) })}
                   />
+                ))}
+              </div>
+            ),
+          },
+          {
+            id: "size",
+            title: "Size",
+            content: (
+              <div className="space-y-4">
+                {SIZE_GROUPS.map((g) => (
+                  <div key={g.label} role="group" aria-label={g.label}>
+                    <p className="text-muted mb-2 text-[12px]">{g.label}</p>
+                    <div className="grid grid-cols-5 gap-2">
+                      {g.sizes.map((size) => {
+                        const on = filters.size?.includes(size) ?? false;
+                        return (
+                          <button
+                            key={size}
+                            type="button"
+                            aria-pressed={on}
+                            onClick={() => go({ size: toggle(filters.size, size) })}
+                            className={
+                              on
+                                ? "border-ink bg-ink inline-flex h-11 items-center justify-center rounded-full border text-[13px] font-semibold text-white"
+                                : "border-line-strong hover:bg-bone inline-flex h-11 items-center justify-center rounded-full border bg-white text-[13px] font-semibold"
+                            }
+                          >
+                            {size}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 ))}
               </div>
             ),

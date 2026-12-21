@@ -33,14 +33,14 @@ export function Sheet({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="bg-ink/50 fixed inset-0 z-50 data-[state=open]:animate-[fade-in_240ms_var(--ease-in-out)]" />
+        <Dialog.Overlay className="overlay-in bg-ink/50 fixed inset-0 z-50 data-[state=closed]:animate-[fade-out_240ms_var(--ease-in-out)_forwards] data-[state=open]:animate-[fade-in_240ms_var(--ease-in-out)]" />
         <Dialog.Content
           aria-describedby={description ? undefined : undefined}
           className={cn(
-            "shadow-float fixed z-50 flex flex-col bg-white outline-none",
+            "panel-in shadow-float fixed z-50 flex flex-col bg-white outline-none",
             side === "right"
-              ? "inset-y-0 right-0 w-full max-w-[480px] rounded-l-xl data-[state=open]:animate-[sheet-in-right_360ms_var(--ease-out)] max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:max-h-[92dvh] max-md:max-w-none max-md:rounded-t-xl max-md:rounded-l-none max-md:data-[state=open]:animate-[sheet-in-bottom_360ms_var(--ease-out)]"
-              : "inset-x-0 bottom-0 max-h-[92dvh] rounded-t-xl data-[state=open]:animate-[sheet-in-bottom_360ms_var(--ease-out)]",
+              ? "inset-y-0 right-0 w-full max-w-[480px] rounded-l-xl data-[state=closed]:animate-[sheet-out-right_240ms_var(--ease-in-out)_forwards] data-[state=open]:animate-[sheet-in-right_360ms_var(--ease-out)] max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:max-h-[92dvh] max-md:max-w-none max-md:rounded-t-xl max-md:rounded-l-none max-md:data-[state=closed]:animate-[sheet-out-bottom_240ms_var(--ease-in-out)_forwards] max-md:data-[state=open]:animate-[sheet-in-bottom_360ms_var(--ease-out)]"
+              : "inset-x-0 bottom-0 max-h-[92dvh] rounded-t-xl data-[state=closed]:animate-[sheet-out-bottom_240ms_var(--ease-in-out)_forwards] data-[state=open]:animate-[sheet-in-bottom_360ms_var(--ease-out)]",
             className,
           )}
         >
@@ -97,8 +97,8 @@ export function ConfirmDialog({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="bg-ink/50 fixed inset-0 z-50 data-[state=open]:animate-[fade-in_240ms_var(--ease-in-out)]" />
-        <Dialog.Content className="shadow-float fixed top-1/2 left-1/2 z-50 w-[calc(100%-32px)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 outline-none data-[state=open]:animate-[dialog-in_240ms_var(--ease-out)]">
+        <Dialog.Overlay className="overlay-in bg-ink/50 fixed inset-0 z-50 data-[state=closed]:animate-[fade-out_240ms_var(--ease-in-out)_forwards] data-[state=open]:animate-[fade-in_240ms_var(--ease-in-out)]" />
+        <Dialog.Content className="shadow-float fixed top-1/2 left-1/2 z-50 w-[calc(100%-32px)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 outline-none data-[state=closed]:animate-[dialog-out_200ms_var(--ease-in-out)_forwards] data-[state=open]:animate-[dialog-in_240ms_var(--ease-out)]">
           <Dialog.Title className="font-display text-[28px] leading-tight font-semibold">
             {title}
           </Dialog.Title>

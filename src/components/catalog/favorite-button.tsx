@@ -12,10 +12,13 @@ import { cn } from "@/lib/cn";
 export function FavoriteButton({
   productId,
   name,
+  price,
   className,
 }: {
   productId: string;
   name: string;
+  /** Harga saat ini, disimpan untuk tanda "Harga turun" di halaman Tersimpan. */
+  price?: number;
   className?: string;
 }) {
   const hydrated = useHydrated();
@@ -31,18 +34,14 @@ export function FavoriteButton({
       variant="white"
       className={className}
       onClick={() => {
-        const nowSaved = toggle(productId);
+        const nowSaved = toggle(productId, price);
         setPopKey((k) => k + 1);
-        if (nowSaved) toast("Disimpan ke Saved");
+        if (nowSaved) toast("Disimpan ke Tersimpan");
       }}
     >
       <span
         key={popKey}
-        className={cn(
-          "grid place-items-center motion-safe:[&.pop]:animate-none",
-          popKey > 0 && "pop",
-          pressed && "text-rasp",
-        )}
+        className={cn("grid place-items-center", popKey > 0 && "pop", pressed && "text-rasp")}
       >
         <IconHeart size={20} filled={pressed} />
       </span>

@@ -1,0 +1,135 @@
+import "server-only";
+import { dayWib } from "@/lib/analytics/event";
+import { fixturesEnabled } from "@/lib/fixtures";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createServerSupabase } from "@/lib/supabase/server";
+import { listAdminModules } from "./marketing";
+import { MODULE_KINDS, MODULE_LABELS, type ModuleKind } from "./marketing-fields";
+import { moduleClicks, summarize, type ModuleClick, type StatRow, type Summary } from "./stats";
+
+export interface NamedModuleClick extends ModuleClick {
+  label: string;
+}
+export interface PopularNamed {
+  productId: string;
+  name: string;
+  score: number;
+  views: number;
+  wa: number;
+}
+export interface DashboardStats {
+  /** Mode contoh tidak punya basis data, jadi semua kosong dan layar menampilkan keadaan kosong. */
+  hasData: boolean;
+  summary: Summary;
+  popular7: PopularNamed[];
+  popular30: PopularNamed[];
+  modules: NamedModuleClick[];
+  campaignModules: { kind: ModuleKind; label: string; live: number; scheduled: number }[];
+}
+
+const EMPTY: Summary = {
+  wa7: 0,
+  wa30: 0,
+  sessions7: 0,
+  sessions30: 0,
+  waRate30: null,
+  channels: [],
+  campaigns: [],
+  popular7: [],
+  popular30: [],
+};
+
+/** Modul yang sedang tayang dan yang akan tayang, per jenis. */
+async function campaignModules() {
+  const out: DashboardStats["campaignModules"] = [];
+  const names = new Map<string, string>();
+  for (const kind of MODULE_KINDS) {
+    const rows = await listAdminModules(kind);
+    for (const r of rows) names.set(`${kind}:${r.id}`, r.title);
+    out.push({
+      kind,
+      label: MODULE_LABELS[kind].plural,
+      live: rows.filter((r) => r.status === "live").length,
+      scheduled: rows.filter((r) => r.status === "scheduled").length,
+    });
+  }
+  return { out, names };
+}
+
+export async function getDashboardStats(): Promise<DashboardStats> {
+  const { out: campaigns, names } = await campaignModules();
+  if (fixturesEnabled()) {
+    return {
+      hasData: false,
+      summary: EMPTY,
+      popular7: [],
+      popular30: [],
+      modules: [],
+      campaignModules: campaigns,
+    };
+  }
+
+  const today = dayWib();
+  // Rekap hari ini dan kemarin dihitung ulang saat dashboard dibuka; sisanya dari rekap harian.
+  try {
+    const admin = createAdminClient();
+    const yesterday = dayWib(new Date(Date.now() - 86_400_000));
+    await Promise.all([
+      admin.rpc("refresh_daily_stats", { day: yesterday }),
+      admin.rpc("refresh_daily_stats", { day: today }),
+    ]);
+  } catch {
+    /* rekap lama tetap dipakai */
+  }
+
+  const db = await createServerSupabase();
+  const since = dayWib(new Date(Date.now() - 30 * 86_400_000));
+  const stats = await db
+    .from("daily_stats")
+    .select("day,type,source,medium,campaign,product_id,count,unique_sessions")
+    .gte("day", since)
+    .limit(20000);
+  if (stats.error) throw stats.error;
+  const rows: StatRow[] = (stats.data ?? []).map((r) => ({
+    day: r.day as string,
+    type: r.type as string,
+    source: r.source as string,
+    medium: r.medium as string,
+    campaign: r.campaign as string,
+    productId: (r.product_id as string | null) ?? null,
+    count: r.count as number,
+    uniqueSessions: r.unique_sessions as number,
+  }));
+  const summary = summarize(rows, today);
+
+  const ids = [...new Set([...summary.popular7, ...summary.popular30].map((p) => p.productId))];
+  const nameOf = new Map<string, string>();
+  if (ids.length > 0) {
+    const prods = await db.from("v_products_public").select("id,name,brand_name").in("id", ids);
+    for (const p of prods.data ?? []) nameOf.set(p.id as string, `${p.brand_name} ${p.name}`);
+  }
+  const named = (list: Summary["popular7"]): PopularNamed[] =>
+    list.map((p) => ({ ...p, name: nameOf.get(p.productId) ?? "Produk dihapus" }));
+
+  const ev = await db
+    .from("events")
+    .select("type,meta")
+    .in("type", ["banner_click", "bio_click"])
+    .gte("occurred_at", new Date(Date.now() - 30 * 86_400_000).toISOString())
+    .limit(20000);
+  const modules = moduleClicks(
+    (ev.data ?? []).map((e) => ({
+      type: e.type as string,
+      meta: e.meta as Record<string, unknown>,
+    })),
+  ).map((m) => ({ ...m, label: names.get(`${m.module}:${m.id}`) ?? "Modul dihapus" }));
+
+  return {
+    hasData: rows.length > 0,
+    summary,
+    popular7: named(summary.popular7),
+    popular30: named(summary.popular30),
+    modules,
+    campaignModules: campaigns,
+  };
+}

@@ -18,7 +18,7 @@ export function ProductGrid({
     <ul className={cn(grid, className)}>
       {products.map((p, i) => (
         <li key={p.id}>
-          <ProductCard product={p} priority={i < 4} />
+          <ProductCard product={p} priority={i < 4} transitionName={`product-${p.id}`} />
         </li>
       ))}
     </ul>

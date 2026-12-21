@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { whenIdle } from "@/lib/idle";
 import { IconMenu } from "@/components/ui/icons";
 import { useUi } from "@/stores/ui";
 
@@ -17,6 +18,7 @@ export function MobileMenu() {
   const open = useUi((s) => s.menuOpen);
   const setOpen = useUi((s) => s.setMenuOpen);
   const [wanted, setWanted] = useState(false);
+  useEffect(() => whenIdle(() => void import("./mobile-menu-sheet")), []);
   if (open && !wanted) setWanted(true);
   return (
     <>

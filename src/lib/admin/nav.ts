@@ -17,6 +17,29 @@ export const ADMIN_NAV: AdminNavItem[] = [
     ],
   },
   {
+    label: "Marketing",
+    href: "/admin/marketing/announcement",
+    children: [
+      { label: "Announcement", href: "/admin/marketing/announcement" },
+      { label: "Hero", href: "/admin/marketing/hero" },
+      { label: "Banner", href: "/admin/marketing/banner" },
+      { label: "Highlight", href: "/admin/marketing/highlight" },
+      { label: "Tombol /bio", href: "/admin/marketing/bio" },
+    ],
+  },
+  { label: "Promosi", href: "/admin/promosi" },
+  { label: "Koleksi", href: "/admin/koleksi" },
+  { label: "Link kampanye", href: "/admin/link" },
+  {
+    label: "Konten",
+    href: "/admin/konten/faq",
+    children: [
+      { label: "FAQ", href: "/admin/konten/faq" },
+      { label: "Halaman statis", href: "/admin/konten/halaman" },
+      { label: "Pengaturan toko", href: "/admin/pengaturan" },
+    ],
+  },
+  {
     label: "Katalog",
     href: "/admin/katalog/brand",
     children: [

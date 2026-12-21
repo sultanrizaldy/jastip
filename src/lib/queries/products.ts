@@ -3,6 +3,7 @@ import { PAGE_SIZE, type CatalogFilters } from "../schemas/filters";
 import { createPublicClient } from "../supabase/public";
 import { fixtureCatalog, fixtureDetail, fixtureList, fixturesEnabled } from "../fixtures";
 import { TAGS, cached } from "./cache";
+import { withPricePromotions } from "./promotions";
 
 // ---- Row schema: v_products_public (migration 0006). Validated at the boundary.
 const rowSchema = z.object({
@@ -191,12 +192,14 @@ async function listProductsUncached(filters: CatalogFilters): Promise<ProductPag
   };
 }
 
-export function listProducts(filters: CatalogFilters): Promise<ProductPage> {
-  if (fixturesEnabled()) return Promise.resolve(fixtureList(filters));
-  return cached(listProductsUncached, ["list-products", JSON.stringify(filters)], {
-    tags: [TAGS.products],
-    revalidate: 60,
-  })(filters);
+export async function listProducts(filters: CatalogFilters): Promise<ProductPage> {
+  const page = fixturesEnabled()
+    ? fixtureList(filters)
+    : await cached(listProductsUncached, ["list-products", JSON.stringify(filters)], {
+        tags: [TAGS.products],
+        revalidate: 60,
+      })(filters);
+  return { ...page, items: await withPricePromotions(page.items) };
 }
 
 // ---- Product detail
@@ -286,7 +289,8 @@ async function getProductBySlugUncached(slug: string): Promise<ProductDetail | n
         ring:
           i.ring_x === null || i.ring_y === null || i.ring_w === null || i.ring_h === null
             ? null
-            : { x: i.ring_x, y: i.ring_y, w: i.ring_w, h: i.ring_h },
+            : // Basis data menyimpan per mil (0–1000); komponen Ring memakai persen.
+              { x: i.ring_x / 10, y: i.ring_y / 10, w: i.ring_w / 10, h: i.ring_h / 10 },
         handNote: i.hand_note,
       })),
     variants: z
@@ -300,12 +304,14 @@ async function getProductBySlugUncached(slug: string): Promise<ProductDetail | n
   };
 }
 
-export function getProductBySlug(slug: string): Promise<ProductDetail | null> {
-  if (fixturesEnabled()) return Promise.resolve(fixtureDetail(slug));
-  return cached(getProductBySlugUncached, ["product", slug], {
-    tags: [TAGS.products],
-    revalidate: 300,
-  })(slug);
+export async function getProductBySlug(slug: string): Promise<ProductDetail | null> {
+  const product = fixturesEnabled()
+    ? fixtureDetail(slug)
+    : await cached(getProductBySlugUncached, ["product", slug], {
+        tags: [TAGS.products],
+        revalidate: 300,
+      })(slug);
+  return product ? withPricePromotions(product) : null;
 }
 
 /** Produk serupa: kategori atau merek yang sama, selain produk ini. */
@@ -333,22 +339,20 @@ async function getRelatedUncached(
     .map(toCard);
 }
 
-export function getRelatedProducts(
+export async function getRelatedProducts(
   p: { id: string; brand: { id: string }; category: { id: string } },
   limit = 8,
 ) {
-  if (fixturesEnabled()) {
-    return Promise.resolve(
-      fixtureCatalog
+  const items = fixturesEnabled()
+    ? fixtureCatalog
         .filter((x) => x.id !== p.id && x.status === "available")
         .filter((x) => x.brand.id === p.brand.id || x.category.id === p.category.id)
-        .slice(0, limit),
-    );
-  }
-  return cached(getRelatedUncached, ["related", p.id, String(limit)], {
-    tags: [TAGS.products],
-    revalidate: 300,
-  })(p.id, p.brand.id, p.category.id, limit);
+        .slice(0, limit)
+    : await cached(getRelatedUncached, ["related", p.id, String(limit)], {
+        tags: [TAGS.products],
+        revalidate: 300,
+      })(p.id, p.brand.id, p.category.id, limit);
+  return withPricePromotions(items);
 }
 
 /** Rak di beranda: unggulan atau terbaru. */
@@ -369,7 +373,11 @@ async function getShelfUncached(
     .map(toCard);
 }
 
-export function getShelf(kind: "featured" | "new" | "save", limit = 8) {
+export async function getShelf(kind: "featured" | "new" | "save", limit = 8) {
+  return withPricePromotions(await getShelfRaw(kind, limit));
+}
+
+function getShelfRaw(kind: "featured" | "new" | "save", limit: number) {
   if (fixturesEnabled()) {
     const list = fixtureCatalog.filter((x) => x.status === "available");
     const picked =
@@ -411,6 +419,10 @@ export async function getSlugRedirect(oldSlug: string): Promise<string | null> {
 /** Harga terkini untuk Titipan. Sengaja tanpa cache: harga dihitung ulang dari database setiap kali. */
 export async function getProductsByIds(ids: string[]): Promise<ProductCardData[]> {
   if (ids.length === 0) return [];
+  return withPricePromotions(await getProductsByIdsRaw(ids));
+}
+
+async function getProductsByIdsRaw(ids: string[]): Promise<ProductCardData[]> {
   if (fixturesEnabled()) return fixtureCatalog.filter((p) => ids.includes(p.id));
   const { data, error } = await createPublicClient()
     .from("v_products_public")

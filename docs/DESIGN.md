@@ -323,6 +323,20 @@ CSS dulu. Hanya animasi `transform`, `opacity`, `clip-path`, `stroke-dashoffset`
 | Shared element | Buka halaman produk | view-transition foto | 400 ms | in-out | Cross-fade 160 ms |
 | Skeleton shimmer | Saat memuat | background-position | 1,4 dtk | linear | Warna datar |
 
+**Status implementasi (F1):**
+
+| Gerak | Status |
+|---|---|
+| Ring draw-on, handwriting, pen underline, scroll reveal, card hover, accordion, marquee, sticker, skeleton | ✔ ada sejak komponen dasar |
+| Add to Titipan | ✔ tombol berubah jadi "Added" dengan pop, badge header pop, toast naik di atas bar beli mobile |
+| Save heart | ✔ pop 320 ms (perbaikan: sebelumnya animasi pop tertutup oleh kelas yang salah bagi pengguna tanpa reduced motion) |
+| Drawer / sheet / dialog | ✔ masuk 360 ms, **keluar 240 ms** (baru), reduced motion memudar 160 ms |
+| Toast | ✔ masuk dan **memudar keluar** (baru) |
+| Shared element foto produk | ✔ morph 400 ms dari kartu katalog ke halaman produk lewat `<ViewTransition>`; kartu di beranda dan "produk serupa" belum dinamai (nama ganda membatalkan transisi) |
+| Hero slide, countdown tick | F2 (belum ada modulnya) |
+
+Sentuhan: tanpa kilat biru dan tanpa jeda 300 ms (`touch-action: manipulation`), `scrollbar-gutter: stable`, `scroll-padding-top` untuk header sticky.
+
 Aturan implementasi:
 - Respons ke sentuhan dalam 100 ms. Gerak panjang hanya untuk hero dan drawer.
 - "Dipicu saat terlihat": `IntersectionObserver` menambah class `.in` sekali. `animation-timeline: view()` hanya sebagai peningkatan.

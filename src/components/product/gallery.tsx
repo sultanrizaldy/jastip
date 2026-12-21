@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { ViewTransition, useState } from "react";
 import { HandNote } from "@/components/brand/hand-note";
 import { Ring } from "@/components/brand/ring";
 import { Badge, type BadgeKind } from "@/components/ui/badge";
@@ -52,26 +52,33 @@ export function Gallery({
           </li>
         ))}
       </ul>
-      <div className="bg-bone relative order-1 aspect-[4/5] overflow-hidden rounded-xl md:order-2">
-        <ProductImage
-          key={current.id}
-          path={current.path}
-          blur={current.blur}
-          alt={current.alt ?? name}
-          sizes="(min-width: 768px) 46vw, 100vw"
-          priority={index === 0}
-        />
-        <Ring box={current.ring} className="text-white" />
-        <HandNote text={current.handNote} className="bottom-[8%] left-[6%]" />
-        <div className="absolute top-4 left-4 flex flex-wrap gap-1.5">
-          {badges.map((b) => (
-            <Badge key={b.label} kind={b.kind}>
-              {b.label}
-            </Badge>
-          ))}
+      <ViewTransition name={`product-${product.id}`} share="morph" default="none">
+        <div className="bg-bone relative order-1 aspect-[4/5] overflow-hidden rounded-xl md:order-2">
+          <ProductImage
+            key={current.id}
+            path={current.path}
+            blur={current.blur}
+            alt={current.alt ?? name}
+            sizes="(min-width: 768px) 46vw, 100vw"
+            priority={index === 0}
+          />
+          <Ring box={current.ring} className="text-white" />
+          <HandNote text={current.handNote} className="bottom-[8%] left-[6%]" />
+          <div className="absolute top-4 left-4 flex flex-wrap gap-1.5">
+            {badges.map((b) => (
+              <Badge key={b.label} kind={b.kind}>
+                {b.label}
+              </Badge>
+            ))}
+          </div>
+          <FavoriteButton
+            productId={product.id}
+            name={name}
+            price={product.price.effective}
+            className="absolute top-4 right-4"
+          />
         </div>
-        <FavoriteButton productId={product.id} name={name} className="absolute top-4 right-4" />
-      </div>
+      </ViewTransition>
     </div>
   );
 }

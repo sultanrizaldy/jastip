@@ -15,7 +15,7 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 export const HELP_ITEMS: NavItem[] = [
-  { label: "How it works", href: "/#cara-kerja" },
-  { label: "FAQ", href: "/#faq" },
+  { label: "How it works", href: "/cara-kerja" },
+  { label: "FAQ", href: "/faq" },
   { label: "Hubungi admin", href: "/#kontak" },
 ];

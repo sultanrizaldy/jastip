@@ -170,3 +170,44 @@ test("saved views: chips link to filtered lists and saving explains sample mode"
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
 });
+
+test("ring editor: drag draws a ring preview, sliders adjust it, sample mode explains it is not saved", async ({
+  page,
+}) => {
+  await page.goto("/admin/produk/00000000-0000-4000-8000-000000000001");
+  await page.getByRole("button", { name: "Ring dan catatan foto 1" }).click();
+  const dialog = page.getByRole("dialog", { name: "Ring dan catatan foto" });
+  await expect(dialog).toBeVisible();
+  const surface = dialog.locator("div.touch-none");
+  // The sheet slides in from the bottom on mobile: wait until it stops moving before dragging.
+  let box = (await surface.boundingBox())!;
+  await expect
+    .poll(async () => {
+      const now = (await surface.boundingBox())!;
+      const settled = now.y === box.y && now.x === box.x;
+      box = now;
+      return settled;
+    })
+    .toBe(true);
+  await expect(surface.locator("svg")).toHaveCount(0);
+
+  await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.3);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.6, { steps: 5 });
+  await page.mouse.up();
+  await expect(surface.locator("svg")).toHaveCount(1);
+
+  // The slider alternative moves the same ring (no pointer needed).
+  const width = dialog.getByLabel("Lebar");
+  const before = await width.inputValue();
+  await width.fill("800");
+  expect(await width.inputValue()).not.toBe(before);
+
+  await dialog.getByLabel("Catatan tulisan tangan").fill("Diskon asli di toko");
+  await expect(dialog.getByText("19/40")).toBeVisible();
+  await dialog.getByRole("button", { name: "Hapus ring" }).click();
+  await expect(surface.locator("svg")).toHaveCount(0);
+
+  await dialog.getByRole("button", { name: "Simpan" }).click();
+  await expect(page.getByText(/Mode contoh/)).toBeVisible();
+});

@@ -6,7 +6,9 @@ import type { BadgeKind } from "@/components/ui/badge";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Section, SectionHead } from "@/components/home/section";
 import { BuyBox } from "@/components/product/buy-box";
+import { RecentlyViewedLazy } from "@/components/catalog/recently-viewed-lazy";
 import { Gallery } from "@/components/product/gallery";
+import { RecordView } from "@/components/product/record-view";
 import { ShareRow } from "@/components/product/share-row";
 import { formatRupiah } from "@/lib/format";
 import { storageUrl } from "@/lib/images";
@@ -25,7 +27,18 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title,
     description: `${title} dari Jakarta Premium Outlet, ${formatRupiah(p.price.effective)}. Titip lewat WhatsApp, bayar setelah stok pasti.`,
     alternates: { canonical: `/produk/${p.slug}` },
-    openGraph: cover ? { images: [cover.startsWith("/") ? cover : storageUrl(cover)] } : undefined,
+    openGraph: cover
+      ? {
+          images: [
+            {
+              url: `/api/og/product/${p.slug}?format=og`,
+              width: 1200,
+              height: 630,
+              alt: title,
+            },
+          ],
+        }
+      : undefined,
   };
 }
 
@@ -114,7 +127,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               </ul>
             ) : null}
             <div className="mt-8">
-              <ShareRow title={name} path={`/produk/${product.slug}`} />
+              <ShareRow title={name} path={`/produk/${product.slug}`} slug={product.slug} />
             </div>
           </div>
         </div>
@@ -125,6 +138,8 @@ export default async function ProductPage({ params }: { params: Params }) {
           <ProductGrid products={related} className="xl:grid-cols-4" />
         </Section>
       ) : null}
+      <RecordView productId={product.id} />
+      <RecentlyViewedLazy excludeId={product.id} />
     </>
   );
 }
