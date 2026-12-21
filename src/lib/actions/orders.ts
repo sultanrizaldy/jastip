@@ -1,24 +1,108 @@
 "use server";
 
 import { headers } from "next/headers";
+import { z } from "zod";
 import { RateLimiter } from "@/lib/analytics/event";
 import { requestFacts } from "@/lib/analytics/record";
 import { fixturesEnabled } from "@/lib/fixtures";
 import { estimateOrder } from "@/lib/orders/estimate";
 import { normalizeCode, type PromoCodeRule } from "@/lib/orders/promo-code";
-import { buyerCanCancel } from "@/lib/orders/status";
-import { newPublicToken } from "@/lib/orders/token";
+import { buyerCanCancel, buyerCanUploadProof } from "@/lib/orders/status";
+import { isPublicToken, newPublicToken } from "@/lib/orders/token";
 import { getProductsByIds } from "@/lib/queries/products";
 import { getPublicSettings } from "@/lib/queries/settings";
 import { CURRENT_PRIVACY_VERSION, createOrderSchema } from "@/lib/schemas/order";
+import { MAX_ITEMS_PER_TITIPAN } from "@/lib/pricing";
+import { titipanItemSchema } from "@/lib/schemas/titipan";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { publicEnv } from "@/lib/env";
 import { buildTitipanLink } from "@/lib/whatsapp";
 import { fail, type ActionResult } from "./result";
 
 const SAMPLE_MODE = "Mode contoh: pesanan tidak disimpan. Hubungkan Supabase untuk menyimpan.";
+const previewSchema = z.object({
+  items: z.array(titipanItemSchema).min(1).max(MAX_ITEMS_PER_TITIPAN),
+  promoCode: z.string().trim().max(24).optional(),
+});
 const byIp = new RateLimiter(5, 60 * 60_000);
 const byWa = new RateLimiter(3, 60 * 60_000);
+
+type Db = ReturnType<typeof createAdminClient>;
+
+/** Kode promo beserta aturan promosinya, dibaca di server. Null bila tidak ada. */
+async function lookupPromo(
+  db: Db,
+  code: string,
+): Promise<{ id: string; rule: PromoCodeRule } | null> {
+  const row = await db
+    .from("promo_codes")
+    .select(
+      "id, code, max_uses, used_count, per_customer_limit, starts_at, ends_at, is_active, promotions ( kind, value, min_subtotal )",
+    )
+    .eq("code", code)
+    .maybeSingle();
+  if (!row.data) return null;
+  const promo = Array.isArray(row.data.promotions) ? row.data.promotions[0] : row.data.promotions;
+  if (!promo) return null;
+  return {
+    id: row.data.id,
+    rule: {
+      code: row.data.code,
+      kind: promo.kind,
+      value: promo.value,
+      minSubtotal: promo.min_subtotal,
+      maxUses: row.data.max_uses,
+      usedCount: row.data.used_count,
+      perCustomerLimit: row.data.per_customer_limit,
+      startsAt: row.data.starts_at,
+      endsAt: row.data.ends_at,
+      isActive: row.data.is_active,
+    },
+  };
+}
+
+export interface OrderPreview {
+  subtotal: number;
+  fee: number;
+  discount: number;
+  total: number;
+  promoCode: string | null;
+}
+
+/** Hitung ulang estimasi dan cek kode promo untuk layar data pembeli. Tidak menyimpan apa pun. */
+export async function previewOrder(input: unknown): Promise<ActionResult<OrderPreview>> {
+  const parsed = previewSchema.safeParse(input);
+  if (!parsed.success) return fail("Titipan tidak valid. Muat ulang halaman lalu coba lagi.");
+  const { items, promoCode } = parsed.data;
+  let products;
+  try {
+    products = await getProductsByIds([...new Set(items.map((i) => i.productId))]);
+  } catch {
+    return fail("Harga belum bisa dicek. Coba lagi sebentar.");
+  }
+  const byId = new Map(products.map((p) => [p.id, p]));
+  const lines = items
+    .filter((i) => byId.get(i.productId)?.status === "available")
+    .map((i) => ({
+      unitPrice: byId.get(i.productId)!.price.effective,
+      unitFee: byId.get(i.productId)!.price.fee,
+      qty: i.qty,
+    }));
+  if (lines.length === 0) return fail("Barang di Titipan sudah tidak tersedia.");
+  const code = promoCode ? normalizeCode(promoCode) : "";
+  const found = code && !fixturesEnabled() ? await lookupPromo(createAdminClient(), code) : null;
+  const est = estimateOrder(lines, found?.rule ?? null, { codeGiven: Boolean(code) });
+  if (est.promoError) return fail(est.promoError, "promoCode");
+  return {
+    ok: true,
+    data: {
+      subtotal: est.subtotal,
+      fee: est.fee,
+      discount: est.discount,
+      total: est.total,
+      promoCode: est.promo?.code ?? null,
+    },
+  };
+}
 
 export interface CreatedOrder {
   number: string;
@@ -30,7 +114,9 @@ export interface CreatedOrder {
   discount: number;
 }
 
-const statusUrl = (token: string) => `${publicEnv().NEXT_PUBLIC_SITE_URL}/pesanan/${token}`;
+// Read straight from the environment so sample mode works without Supabase variables.
+const statusUrl = (token: string) =>
+  `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/pesanan/${token}`;
 
 /**
  * Mencatat Titipan sebagai pesanan (ORDERS 2). Harga, fee, dan potongan dihitung ulang di server dari
@@ -156,38 +242,10 @@ export async function createOrder(input: unknown): Promise<ActionResult<CreatedO
   if (cust.error) return fail("Belum bisa menyimpan. Coba lagi sebentar.");
 
   // Kode promo: dibaca dari database, dihitung ulang, lalu diklaim secara atomik.
-  let promoCodeId: string | null = null;
-  let rule: PromoCodeRule | null = null;
   const code = v.promoCode ? normalizeCode(v.promoCode) : "";
-  if (code) {
-    const row = await db
-      .from("promo_codes")
-      .select(
-        "id, code, max_uses, used_count, per_customer_limit, starts_at, ends_at, is_active, promotions ( kind, value, min_subtotal )",
-      )
-      .eq("code", code)
-      .maybeSingle();
-    const promo = row.data
-      ? Array.isArray(row.data.promotions)
-        ? row.data.promotions[0]
-        : row.data.promotions
-      : null;
-    if (row.data && promo) {
-      promoCodeId = row.data.id;
-      rule = {
-        code: row.data.code,
-        kind: promo.kind,
-        value: promo.value,
-        minSubtotal: promo.min_subtotal,
-        maxUses: row.data.max_uses,
-        usedCount: row.data.used_count,
-        perCustomerLimit: row.data.per_customer_limit,
-        startsAt: row.data.starts_at,
-        endsAt: row.data.ends_at,
-        isActive: row.data.is_active,
-      };
-    }
-  }
+  const found = code ? await lookupPromo(db, code) : null;
+  const promoCodeId = found?.id ?? null;
+  const rule = found?.rule ?? null;
   let usedByCustomer = 0;
   if (promoCodeId) {
     const used = await db
@@ -316,6 +374,76 @@ export async function cancelOrderByBuyer(token: string): Promise<ActionResult> {
     from_status: data.status,
     to_status: "cancelled",
     actor_type: "buyer",
+  });
+  return { ok: true };
+}
+
+const PROOF_MIME: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+const PROOF_MAX_BYTES = 5 * 1024 * 1024;
+const MAX_PENDING_PROOFS = 5;
+const byProofIp = new RateLimiter(10, 60 * 60_000);
+
+/**
+ * Pembeli mengunggah bukti transfer (ORDERS 5). Satu foto per unggahan, maksimal lima yang menunggu.
+ * Foto masuk ke bucket privat `payment-proofs`; hanya admin yang melihatnya lewat URL bertanda tangan.
+ * Nominal diisi admin saat verifikasi, jadi barisnya dibuat sebesar sisa tagihan.
+ */
+export async function uploadPaymentProof(formData: FormData): Promise<ActionResult> {
+  const token = String(formData.get("token") ?? "");
+  const file = formData.get("proof");
+  if (!isPublicToken(token) || !(file instanceof File))
+    return fail("Pilih foto bukti transfer dulu.");
+  if (!(file.type in PROOF_MIME)) return fail("Format foto harus JPG, PNG, atau WebP.");
+  if (file.size === 0 || file.size > PROOF_MAX_BYTES) return fail("Ukuran foto maksimal 5 MB.");
+  if (fixturesEnabled()) return fail(SAMPLE_MODE);
+  if (!byProofIp.allow(requestFacts(await headers()).ip))
+    return fail("Terlalu banyak unggahan. Coba lagi nanti.");
+
+  const db = createAdminClient();
+  const { data: o } = await db
+    .from("orders")
+    .select("id, status, payment_state, subtotal_estimated, discount_total, total_confirmed")
+    .eq("public_token", token)
+    .maybeSingle();
+  if (!o) return fail("Pesanan tidak ditemukan.");
+  if (!buyerCanUploadProof(o.status, o.payment_state))
+    return fail("Pesanan ini belum menunggu pembayaran.");
+
+  const pending = await db.from("payments").select("id, amount, state, kind").eq("order_id", o.id);
+  const rows = pending.data ?? [];
+  if (rows.filter((p) => p.state === "submitted").length >= MAX_PENDING_PROOFS)
+    return fail("Sudah ada lima bukti yang menunggu diperiksa. Tunggu admin memeriksanya.");
+  const due = o.total_confirmed ?? o.subtotal_estimated - o.discount_total;
+  const paid = rows
+    .filter((p) => p.state === "verified" && p.kind === "payment")
+    .reduce((s, p) => s + p.amount, 0);
+
+  const path = `${o.id}/${crypto.randomUUID()}.${PROOF_MIME[file.type]}`;
+  const up = await db.storage.from("payment-proofs").upload(path, await file.arrayBuffer(), {
+    contentType: file.type,
+    upsert: false,
+  });
+  if (up.error) return fail("Belum bisa mengunggah. Coba lagi sebentar.");
+  const ins = await db.from("payments").insert({
+    order_id: o.id,
+    kind: "payment",
+    method: "bank_transfer",
+    amount: Math.max(1, due - paid),
+    proof_path: path,
+  });
+  if (ins.error) {
+    await db.storage.from("payment-proofs").remove([path]);
+    return fail("Belum bisa menyimpan bukti. Coba lagi sebentar.");
+  }
+  await db.from("order_events").insert({
+    order_id: o.id,
+    kind: "payment",
+    actor_type: "buyer",
+    note: "Bukti transfer diunggah",
   });
   return { ok: true };
 }

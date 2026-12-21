@@ -96,4 +96,32 @@ select t.throws($$insert into public.orders (number, public_token, customer_id, 
 select t.throws($$insert into public.promo_codes (code, promotion_id) values ('lower', gen_random_uuid())$$,
   'promo code must be uppercase', '23514');
 
+-- ------------------------------------------------------------ atomic promo claim (0205)
+insert into public.promotions (id, name, kind, value, is_active)
+  values ('aa000000-0000-0000-0000-000000000001', 'Kode tes', 'price_percent_off', 10, true);
+insert into public.promo_codes (id, code, promotion_id, max_uses, is_active) values
+  ('bb000000-0000-0000-0000-000000000001', 'HANYASATU', 'aa000000-0000-0000-0000-000000000001', 1, true),
+  ('bb000000-0000-0000-0000-000000000002', 'MATI', 'aa000000-0000-0000-0000-000000000001', null, false),
+  ('bb000000-0000-0000-0000-000000000003', 'BELUMMULAI', 'aa000000-0000-0000-0000-000000000001', null, true);
+update public.promo_codes set starts_at = now() + interval '1 day' where code = 'BELUMMULAI';
+
+select t.ok(public.claim_promo_code('bb000000-0000-0000-0000-000000000001'), 'first claim wins');
+select t.ok(not public.claim_promo_code('bb000000-0000-0000-0000-000000000001'), 'second claim is refused at max_uses');
+select t.ok((select used_count from public.promo_codes where code = 'HANYASATU') = 1, 'used_count stays at the cap');
+select t.ok(not public.claim_promo_code('bb000000-0000-0000-0000-000000000002'), 'inactive code cannot be claimed');
+select t.ok(not public.claim_promo_code('bb000000-0000-0000-0000-000000000003'), 'code that has not started cannot be claimed');
+select public.release_promo_code('bb000000-0000-0000-0000-000000000001');
+select t.ok((select used_count from public.promo_codes where code = 'HANYASATU') = 0, 'release gives the use back');
+select public.release_promo_code('bb000000-0000-0000-0000-000000000001');
+select t.ok((select used_count from public.promo_codes where code = 'HANYASATU') = 0, 'release never goes below zero');
+select t.ok(public.claim_promo_code('bb000000-0000-0000-0000-000000000001'), 'a released code can be claimed again');
+
+select t.as_user('anon');
+select t.throws($$select public.claim_promo_code('bb000000-0000-0000-0000-000000000001')$$, 'anon cannot claim', '42501');
+reset role;
+select t.as_user('authenticated', '00000000-0000-0000-0000-0000000000c1');
+select t.throws($$select public.claim_promo_code('bb000000-0000-0000-0000-000000000001')$$, 'even an owner cannot claim from the browser', '42501');
+select t.throws($$select public.release_promo_code('bb000000-0000-0000-0000-000000000001')$$, 'owner cannot release from the browser', '42501');
+reset role;
+
 rollback;
