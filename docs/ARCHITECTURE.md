@@ -174,7 +174,7 @@ Admin form ─▶ Server Action ─▶ requireRole() ─▶ Zod ─▶ Supabase 
 Titipan (klien) ─▶ POST server action createOrder
    1. rate limit (per IP hash + per nomor WhatsApp)
    2. Zod (nama, nomor, item, idempotency_key)
-   3. estimate_cart() di server (harga dari database, bukan dari klien)
+   3. estimateOrder() di server (harga dari database, bukan dari klien)
    4. insert customers (upsert by whatsapp) + orders + order_items (snapshot) + order_events
    5. kembalikan {number, public_token, whatsapp_url}
 Klien ─▶ buka whatsapp_url ─▶ WhatsApp

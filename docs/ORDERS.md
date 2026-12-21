@@ -50,7 +50,7 @@ Langkah server (`createOrder`, server action):
 1. **Pembatasan laju:** maks 5 pesanan per jam per hash IP, dan 3 per jam per nomor WhatsApp.
 2. **Validasi Zod.** Maks 30 barang, jumlah per barang 1–10.
 3. **Honeypot** dan pemeriksaan waktu isi (terlalu cepat dianggap bot) untuk spam.
-4. **Hitung ulang harga** dari database (`estimate_cart`), termasuk harga promo, promo fee, dan kode promo. Harga dari klien diabaikan.
+4. **Hitung ulang harga** dari database (`estimateOrder` di `lib/orders/estimate.ts`), termasuk harga promo, promo fee, dan kode promo. Harga dari klien diabaikan.
 5. **Upsert pelanggan** berdasarkan nomor WhatsApp.
 6. **Buat** `orders`, `order_items` (snapshot), `order_events` dalam satu transaksi. Nomor `JP-YYMMDD-NNN`. `public_token` acak.
 7. **Idempoten:** `idempotency_key` dibuat di klien per sesi Titipan. Kunci sama mengembalikan pesanan yang sama.

@@ -148,6 +148,27 @@ Kode epik: **E{fase}.{nomor}**. Ketergantungan ditulis di kolom terakhir. "Desai
 
 **Selesai bila:** pembeli melihat status tanpa bertanya, admin memproses dari inbox, tidak ada pesanan hilang bila WhatsApp gagal terbuka.
 
+**Status F3 (branch `claude/f3-orders`, belum di-merge):** ✓ selesai dan teruji · ◐ sebagian · ○ belum.
+
+| Epik | Status | Catatan |
+|---|---|---|
+| E3.1 | ✓ | Migrasi 0201–0205, tes RLS (32 + 11 asersi). Tes jalan di Postgres lokal, belum di Supabase asli |
+| E3.2 | ✓ | `next_order_number`, trigger transisi, `claim_promo_code`. **`estimate_cart` ditulis di TypeScript (`lib/orders/estimate.ts`), bukan SQL**, supaya satu sumber kebenaran dengan `lib/pricing.ts` |
+| E3.3 | ✓ | `createOrder`: validasi Zod, batas laju (di memori, upaya terbaik), idempotensi, harga dihitung ulang di server, rollback bila gagal |
+| E3.4 | ✓ | Titipan tiga langkah (keranjang, data pembeli, terkirim), kode promo, persetujuan privasi |
+| E3.5 | ◐ | Halaman status, unggah bukti, batal oleh pembeli. Ubah isi pesanan oleh pembeli belum ada |
+| E3.6 | ✓ | Inbox bertab dengan pencarian, detail, konfirmasi per barang, total terkonfirmasi otomatis |
+| E3.7 | ◐ | Catat pembayaran, verifikasi/tolak bukti, refund dan kredit, bukti lewat URL bertanda tangan. Layar pengaturan rekening dan QRIS belum ada |
+| E3.8 | ○ | Batch di database sudah ada; layar admin dan daftar belanja belum |
+| E3.9 | ◐ | Templat WhatsApp satu ketukan + `notification_log`. Resi kurir dan serah terima belum ada layarnya |
+| E3.10 | ◐ | Kode promo bekerja di checkout. Layar admin kode promo belum ada |
+| E3.11 | ◐ | `audit_log` terisi lewat trigger. Layar riwayat belum ada |
+| E3.12 | ○ | |
+| E3.13 | ○ | Teks Privasi dan Syarat butuh tinjauan hukum pemilik. Anonimkan dan retensi otomatis belum |
+| E3.14 | ○ | Butuh proyek Supabase asli |
+
+Layar admin yang belum ada (batch, pelanggan, kode promo, pembayaran, audit log) belum punya rancangan di canvas selain pola O3–O5, jadi rancang dan setujui dulu sebelum dibangun.
+
 ### F4 dan F5
 
 Tidak dipecah sekarang. Akan dirinci setelah F3 berjalan dan data nyata tersedia. Daftar fitur dan keterkaitannya ada di PRD bagian 6 dan 7.
