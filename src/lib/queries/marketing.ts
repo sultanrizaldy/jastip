@@ -106,7 +106,15 @@ const bioRow = z.object({
   style: z.enum(["blush", "rasp", "ink", "white"]),
 });
 
-const common = (r: { id: string; is_active: boolean; starts_at: string | null; ends_at: string | null; sort_order: number; created_at: string; updated_at: string }) => ({
+const common = (r: {
+  id: string;
+  is_active: boolean;
+  starts_at: string | null;
+  ends_at: string | null;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}) => ({
   id: r.id,
   isActive: r.is_active,
   startsAt: r.starts_at,
@@ -161,23 +169,23 @@ async function getHomeMarketingUncached(): Promise<HomeMarketing> {
       return { r, c };
     })
     .filter(({ r, c }) => !c.expired && (!r.link_href || isSafeHref(r.link_href)))
-    .map(
-      ({ r, c }): Announcement => ({
-        ...common(r),
-        style: r.style,
-        text: r.text,
-        linkLabel: r.link_label,
-        linkHref: r.link_href,
-        countdownTo: c.to,
-        dismissible: r.dismissible,
-        placement: r.placement,
-      }),
-    )
+    .map(({ r, c }): Announcement => ({
+      ...common(r),
+      style: r.style,
+      text: r.text,
+      linkLabel: r.link_label,
+      linkHref: r.link_href,
+      countdownTo: c.to,
+      dismissible: r.dismissible,
+      placement: r.placement,
+    }))
     .filter((a) => isLive(a, now))
     .sort(bySortOrder)
     .slice(0, LIMITS.announcements);
 
-  const spotlightIds = hero.filter((h) => h.template === "spotlight" && h.product_id).map((h) => h.product_id!);
+  const spotlightIds = hero
+    .filter((h) => h.template === "spotlight" && h.product_id)
+    .map((h) => h.product_id!);
   const spotlight = new Map((await getProductsByIds(spotlightIds)).map((p) => [p.id, p]));
   const slides = hero
     .map((r): HeroSlide & { product: ProductCardData | null } => ({
@@ -208,21 +216,19 @@ async function getHomeMarketingUncached(): Promise<HomeMarketing> {
   for (const b of banners
     .map((r) => ({ r, c: resolveCountdown(null, r.batch, now) }))
     .filter(({ r, c }) => !(r.kind === "countdown" && c.expired))
-    .map(
-      ({ r, c }): PromoBanner => ({
-        ...common(r),
-        kind: r.kind,
-        title: r.title,
-        accentWord: r.accent_word,
-        body: r.body,
-        ctaLabel: r.cta_label,
-        ctaHref: r.cta_href && isSafeHref(r.cta_href) ? r.cta_href : null,
-        bg: r.bg,
-        imagePath: r.image_path,
-        countdownTo: c.to,
-        slot: r.slot as 1 | 2 | 3,
-      }),
-    )
+    .map(({ r, c }): PromoBanner => ({
+      ...common(r),
+      kind: r.kind,
+      title: r.title,
+      accentWord: r.accent_word,
+      body: r.body,
+      ctaLabel: r.cta_label,
+      ctaHref: r.cta_href && isSafeHref(r.cta_href) ? r.cta_href : null,
+      bg: r.bg,
+      imagePath: r.image_path,
+      countdownTo: c.to,
+      slot: r.slot as 1 | 2 | 3,
+    }))
     .filter((b) => isLive(b, now))
     .sort(bySortOrder)) {
     if (!bySlot.has(b.slot)) bySlot.set(b.slot, b);
@@ -230,16 +236,14 @@ async function getHomeMarketingUncached(): Promise<HomeMarketing> {
 
   const highlights = hl
     .filter((r) => isSafeHref(r.href))
-    .map(
-      (r): HighlightItem => ({
-        ...common(r),
-        label: r.label,
-        imagePath: r.image_path,
-        href: r.href,
-        badgeText: r.badge_text,
-        version: r.version,
-      }),
-    )
+    .map((r): HighlightItem => ({
+      ...common(r),
+      label: r.label,
+      imagePath: r.image_path,
+      href: r.href,
+      badgeText: r.badge_text,
+      version: r.version,
+    }))
     .filter((h) => isLive(h, now))
     .sort(bySortOrder)
     .slice(0, LIMITS.highlights);
@@ -273,46 +277,54 @@ async function getBioPageUncached(): Promise<BioPage> {
   ]);
   if (batchRes.error) throw batchRes.error;
   const batchRow = z
-    .array(z.object({ id: z.uuid(), name: z.string(), closes_at: z.string(), status: z.enum(["open", "closed"]) }))
+    .array(
+      z.object({
+        id: z.uuid(),
+        name: z.string(),
+        closes_at: z.string(),
+        status: z.enum(["open", "closed"]),
+      }),
+    )
     .parse(batchRes.data ?? [])[0];
   const batch: BatchInfo | null =
     batchRow && new Date(batchRow.closes_at).getTime() > now.getTime()
-      ? { id: batchRow.id, name: batchRow.name, closesAt: batchRow.closes_at, status: batchRow.status }
+      ? {
+          id: batchRow.id,
+          name: batchRow.name,
+          closesAt: batchRow.closes_at,
+          status: batchRow.status,
+        }
       : null;
 
   const announcements = ann
     .filter((r) => r.placement === "bio")
     .map((r) => ({ r, c: resolveCountdown(r.countdown_to, r.batch, now) }))
     .filter(({ r, c }) => !c.expired && (!r.link_href || isSafeHref(r.link_href)))
-    .map(
-      ({ r, c }): Announcement => ({
-        ...common(r),
-        style: r.style,
-        text: r.text,
-        linkLabel: r.link_label,
-        linkHref: r.link_href,
-        countdownTo: c.to,
-        dismissible: r.dismissible,
-        placement: r.placement,
-      }),
-    )
+    .map(({ r, c }): Announcement => ({
+      ...common(r),
+      style: r.style,
+      text: r.text,
+      linkLabel: r.link_label,
+      linkHref: r.link_href,
+      countdownTo: c.to,
+      dismissible: r.dismissible,
+      placement: r.placement,
+    }))
     .filter((a) => isLive(a, now))
     .sort(bySortOrder)
     .slice(0, 1);
 
   const bio = links
     .filter((r) => isSafeHref(r.href))
-    .map(
-      (r): BioLink => ({
-        ...common(r),
-        title: r.title,
-        subtitle: r.subtitle,
-        imagePath: r.image_path,
-        icon: r.icon,
-        href: r.href,
-        style: r.style,
-      }),
-    )
+    .map((r): BioLink => ({
+      ...common(r),
+      title: r.title,
+      subtitle: r.subtitle,
+      imagePath: r.image_path,
+      icon: r.icon,
+      href: r.href,
+      style: r.style,
+    }))
     .filter((l) => isLive(l, now))
     .sort(bySortOrder)
     .slice(0, LIMITS.bioLinks);
@@ -325,7 +337,10 @@ async function getBioPageUncached(): Promise<BioPage> {
     .eq("status", "available")
     .limit(4);
   if (error) throw error;
-  const pickIds = z.array(z.object({ id: z.uuid() })).parse(picks ?? []).map((p) => p.id);
+  const pickIds = z
+    .array(z.object({ id: z.uuid() }))
+    .parse(picks ?? [])
+    .map((p) => p.id);
   return { announcements, links: bio, picks: await getProductsByIds(pickIds), batch };
 }
 

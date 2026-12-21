@@ -27,6 +27,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
       { label: "Tombol /bio", href: "/admin/marketing/bio" },
     ],
   },
+  { label: "Promosi", href: "/admin/promosi" },
   {
     label: "Konten",
     href: "/admin/konten/faq",
