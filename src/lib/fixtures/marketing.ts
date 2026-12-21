@@ -18,7 +18,8 @@ const common = (n: number) => ({
 });
 
 export function fixtureMarketing(): HomeMarketing & { bio: BioPage } {
-  const spot = fixtureCatalog.find((p) => p.cover && p.status === "available" && p.price.discountPct) ?? null;
+  const spot =
+    fixtureCatalog.find((p) => p.cover && p.status === "available" && p.price.discountPct) ?? null;
   const home: HomeMarketing = {
     announcements: [
       {
@@ -44,71 +45,71 @@ export function fixtureMarketing(): HomeMarketing & { bio: BioPage } {
         placement: "site",
       },
     ],
-    hero: ([
-      {
-        ...common(1),
-        id: "fx-hero-1",
-        template: "collage",
-        eyebrow: "JPO Alam Sutera · Jasa titip",
-        headline: "Titip dari Outlet, sampai rumah",
-        accentWord: "Outlet",
-        body: "Pilih barangnya, kirim Titipan, kami cek stok di toko. Bayar setelah stok pasti.",
-        ctaLabel: "Shop sale",
-        ctaHref: "/katalog?sort=save",
-        tabLabel: "Sale",
-        bg: "blush",
-        productId: null,
-        images: [
-          { path: "/dev/ph-1.svg", rotate: -5, ring: { x: 180, y: 380, w: 640, h: 300 } },
-          { path: "/dev/ph-2.svg", rotate: 4 },
-          { path: "/dev/ph-3.svg", rotate: -2 },
-        ],
-        handNote: "Contoh catatan tangan",
-        stickerText: "DISKON TOKO",
-        stickerBig: "70",
-        product: null,
-      },
-      {
-        ...common(2),
-        id: "fx-hero-2",
-        template: "spotlight",
-        eyebrow: "Pilihan minggu ini",
-        headline: "Satu pasang, harga outlet",
-        accentWord: "outlet",
-        body: null,
-        ctaLabel: "Lihat produk",
-        ctaHref: spot ? `/produk/${spot.slug}` : "/katalog",
-        tabLabel: "Pick",
-        bg: "lav",
-        productId: spot?.id ?? null,
-        images: [],
-        handNote: null,
-        stickerText: null,
-        stickerBig: null,
-        product: spot,
-      },
-      {
-        ...common(3),
-        id: "fx-hero-3",
-        template: "text",
-        eyebrow: "Info batch",
-        headline: "Batch berikutnya dibuka Sabtu",
-        accentWord: "Sabtu",
-        body: "Contoh isi pengumuman. Admin bisa mengganti teks ini kapan saja dari panel.",
-        ctaLabel: "Lihat katalog",
-        ctaHref: "/katalog",
-        tabLabel: "Info",
-        bg: "butter",
-        productId: null,
-        images: [],
-        handNote: null,
-        stickerText: null,
-        stickerBig: null,
-        product: null,
-      },
-    ] satisfies Array<HeroSlide & { product: ProductCardData | null }>).filter(
-      (s) => s.template !== "spotlight" || s.product,
-    ),
+    hero: (
+      [
+        {
+          ...common(1),
+          id: "fx-hero-1",
+          template: "collage",
+          eyebrow: "JPO Alam Sutera · Jasa titip",
+          headline: "Titip dari Outlet, sampai rumah",
+          accentWord: "Outlet",
+          body: "Pilih barangnya, kirim Titipan, kami cek stok di toko. Bayar setelah stok pasti.",
+          ctaLabel: "Shop sale",
+          ctaHref: "/katalog?sort=save",
+          tabLabel: "Sale",
+          bg: "blush",
+          productId: null,
+          images: [
+            { path: "/dev/ph-1.svg", rotate: -5, ring: { x: 180, y: 380, w: 640, h: 300 } },
+            { path: "/dev/ph-2.svg", rotate: 4 },
+            { path: "/dev/ph-3.svg", rotate: -2 },
+          ],
+          handNote: "Contoh catatan tangan",
+          stickerText: "DISKON TOKO",
+          stickerBig: "70",
+          product: null,
+        },
+        {
+          ...common(2),
+          id: "fx-hero-2",
+          template: "spotlight",
+          eyebrow: "Pilihan minggu ini",
+          headline: "Satu pasang, harga outlet",
+          accentWord: "outlet",
+          body: null,
+          ctaLabel: "Lihat produk",
+          ctaHref: spot ? `/produk/${spot.slug}` : "/katalog",
+          tabLabel: "Pick",
+          bg: "lav",
+          productId: spot?.id ?? null,
+          images: [],
+          handNote: null,
+          stickerText: null,
+          stickerBig: null,
+          product: spot,
+        },
+        {
+          ...common(3),
+          id: "fx-hero-3",
+          template: "text",
+          eyebrow: "Info batch",
+          headline: "Batch berikutnya dibuka Sabtu",
+          accentWord: "Sabtu",
+          body: "Contoh isi pengumuman. Admin bisa mengganti teks ini kapan saja dari panel.",
+          ctaLabel: "Lihat katalog",
+          ctaHref: "/katalog",
+          tabLabel: "Info",
+          bg: "butter",
+          productId: null,
+          images: [],
+          handNote: null,
+          stickerText: null,
+          stickerBig: null,
+          product: null,
+        },
+      ] satisfies Array<HeroSlide & { product: ProductCardData | null }>
+    ).filter((s) => s.template !== "spotlight" || s.product),
     banners: [
       {
         ...common(1),
@@ -159,12 +160,44 @@ export function fixtureMarketing(): HomeMarketing & { bio: BioPage } {
   const bio: BioPage = {
     announcements: [],
     batch: { id: "fx-batch", name: "Batch contoh", closesAt: iso(52), status: "open" },
-    links: ([
-      { title: "Lihat katalog", subtitle: "Semua yang lagi tayang", imagePath: "/dev/ph-1.svg", icon: null, href: "/katalog", style: "blush" },
-      { title: "Chat admin", subtitle: "Tanya stok dan ukuran", imagePath: null, icon: "whatsapp", href: "https://wa.me/6285121804117", style: "rasp" },
-      { title: "Sale sampai 70%", subtitle: "Diskon toko JPO", imagePath: "/dev/ph-2.svg", icon: null, href: "/katalog?sort=save", style: "ink" },
-      { title: "New in", subtitle: "Baru masuk minggu ini", imagePath: null, icon: null, href: "/katalog?sort=new", style: "white" },
-    ] satisfies Array<Pick<BioLink, "title" | "subtitle" | "imagePath" | "icon" | "href" | "style">>).map((l, i) => ({
+    links: (
+      [
+        {
+          title: "Lihat katalog",
+          subtitle: "Semua yang lagi tayang",
+          imagePath: "/dev/ph-1.svg",
+          icon: null,
+          href: "/katalog",
+          style: "blush",
+        },
+        {
+          title: "Chat admin",
+          subtitle: "Tanya stok dan ukuran",
+          imagePath: null,
+          icon: "whatsapp",
+          href: "https://wa.me/6285121804117",
+          style: "rasp",
+        },
+        {
+          title: "Sale sampai 70%",
+          subtitle: "Diskon toko JPO",
+          imagePath: "/dev/ph-2.svg",
+          icon: null,
+          href: "/katalog?sort=save",
+          style: "ink",
+        },
+        {
+          title: "New in",
+          subtitle: "Baru masuk minggu ini",
+          imagePath: null,
+          icon: null,
+          href: "/katalog?sort=new",
+          style: "white",
+        },
+      ] satisfies Array<
+        Pick<BioLink, "title" | "subtitle" | "imagePath" | "icon" | "href" | "style">
+      >
+    ).map((l, i) => ({
       ...common(i + 1),
       id: `fx-bio-${i}`,
       ...l,

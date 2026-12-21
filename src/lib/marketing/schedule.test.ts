@@ -11,7 +11,9 @@ const m = (o: Partial<{ isActive: boolean; startsAt: string | null; endsAt: stri
 
 describe("scheduleStatus", () => {
   it("is draft when inactive, even if the window has passed", () => {
-    expect(scheduleStatus(m({ isActive: false, endsAt: "2026-01-01T00:00:00Z" }), now)).toBe("draft");
+    expect(scheduleStatus(m({ isActive: false, endsAt: "2026-01-01T00:00:00Z" }), now)).toBe(
+      "draft",
+    );
   });
   it("is scheduled before start", () => {
     expect(scheduleStatus(m({ startsAt: "2026-12-20T05:00:01Z" }), now)).toBe("scheduled");
@@ -38,10 +40,12 @@ describe("bySortOrder", () => {
 });
 
 describe("isSafeHref", () => {
-  it.each(["/katalog?sort=new", "/koleksi/last-call", "https://wa.me/6285121804117", "https://example.com/a"])(
-    "accepts %s",
-    (h) => expect(isSafeHref(h)).toBe(true),
-  );
+  it.each([
+    "/katalog?sort=new",
+    "/koleksi/last-call",
+    "https://wa.me/6285121804117",
+    "https://example.com/a",
+  ])("accepts %s", (h) => expect(isSafeHref(h)).toBe(true));
   it.each([
     "javascript:alert(1)",
     "data:text/html,x",

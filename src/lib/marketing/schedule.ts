@@ -20,7 +20,10 @@ export function isLive(m: Schedulable, now: Date = new Date()): boolean {
 }
 
 /** Urutan tampil: `sort_order` menaik, seri sama dari yang terbaru. */
-export function bySortOrder<T extends { sortOrder: number; createdAt: string }>(a: T, b: T): number {
+export function bySortOrder<T extends { sortOrder: number; createdAt: string }>(
+  a: T,
+  b: T,
+): number {
   return a.sortOrder - b.sortOrder || b.createdAt.localeCompare(a.createdAt);
 }
 
