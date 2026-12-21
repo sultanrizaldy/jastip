@@ -15,12 +15,13 @@ import { TrustStrip } from "@/components/home/trust-strip";
 import { Reveal } from "@/components/brand/reveal";
 import { getHomeMarketing } from "@/lib/queries/marketing";
 import { getShelf, listProducts } from "@/lib/queries/products";
+import { listFaqs } from "@/lib/queries/pages";
 import { getPublicSettings } from "@/lib/queries/settings";
 import { listBrands, listCategories } from "@/lib/queries/taxonomy";
 import { parseCatalogFilters } from "@/lib/schemas/filters";
 
 export default async function HomePage() {
-  const [settings, categories, brands, featured, fresh, savings, all, marketing] =
+  const [settings, categories, brands, featured, fresh, savings, all, marketing, faqs] =
     await Promise.all([
       getPublicSettings(),
       listCategories(),
@@ -30,6 +31,7 @@ export default async function HomePage() {
       getShelf("save", 4),
       listProducts(parseCatalogFilters({})),
       getHomeMarketing(),
+      listFaqs(),
     ]);
   const maxDiscount = all.items.reduce<number | null>(
     (m, p) => (p.price.discountPct && p.price.discountPct > (m ?? 0) ? p.price.discountPct : m),
@@ -166,7 +168,15 @@ export default async function HomePage() {
       <RecentlyViewedLazy />
       <Section id="faq">
         <SectionHead title="Good to know" italic="know" />
-        <Faq channelUrl={settings.whatsapp.channel_url} />
+        <Faq
+          channelUrl={settings.whatsapp.channel_url}
+          items={faqs.slice(0, 4).map((f) => ({ id: f.id, title: f.question, content: f.answer }))}
+        />
+        <p className="mt-8">
+          <Link href="/faq" className="text-rasp font-semibold underline underline-offset-4">
+            Lihat semua FAQ
+          </Link>
+        </p>
       </Section>
 
       <Section id="kontak" className="pt-0">
