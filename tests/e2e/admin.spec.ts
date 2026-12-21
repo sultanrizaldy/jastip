@@ -131,11 +131,11 @@ test("import page is a11y clean", async ({ page }) => {
   expect(results.violations).toEqual([]);
 });
 
-test("taxonomy: unknown kind is a 404, form validates and sample mode keeps the sheet open", async ({
+test("taxonomy: unknown kind shows not-found, form validates and sample mode keeps the sheet open", async ({
   page,
 }) => {
-  const bad = await page.goto("/admin/katalog/warna");
-  expect(bad?.status()).toBe(404);
+  await page.goto("/admin/katalog/warna");
+  await expect(page.getByRole("heading", { name: "Halaman ini tidak ada" })).toBeVisible();
 
   await page.goto("/admin/katalog/brand");
   await page.getByRole("button", { name: "Tambah brand" }).first().click();

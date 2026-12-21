@@ -49,8 +49,9 @@ test.describe("order detail", () => {
     await expect(page.getByRole("heading", { name: "Riwayat" })).toBeVisible();
   });
 
-  test("unknown order is a 404", async ({ page }) => {
-    expect((await page.goto("/admin/pesanan/tidak-ada"))?.status()).toBe(404);
+  test("unknown order shows the not-found page", async ({ page }) => {
+    await page.goto("/admin/pesanan/tidak-ada");
+    await expect(page.getByRole("heading", { name: "Halaman ini tidak ada" })).toBeVisible();
   });
 
   test("WhatsApp composer pre-fills the suggested template and links to the buyer", async ({

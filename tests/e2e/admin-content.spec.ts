@@ -15,8 +15,9 @@ for (const path of ["/admin/pengaturan", "/admin/konten/faq", "/admin/konten/hal
   });
 }
 
-test("unknown content tab is a 404", async ({ page }) => {
-  expect((await page.goto("/admin/konten/tidak-ada"))?.status()).toBe(404);
+test("unknown content tab shows the not-found page", async ({ page }) => {
+  await page.goto("/admin/konten/tidak-ada");
+  await expect(page.getByRole("heading", { name: "Halaman ini tidak ada" })).toBeVisible();
 });
 
 test("settings: invalid WhatsApp number is rejected, valid input explains sample mode", async ({

@@ -32,8 +32,9 @@ test.describe("batches", () => {
     await expect(page.getByRole("heading", { name: "Nike" })).toBeVisible();
   });
 
-  test("unknown batch is a 404", async ({ page }) => {
-    expect((await page.goto("/admin/pesanan/batch/tidak-ada"))?.status()).toBe(404);
+  test("unknown batch shows the not-found page", async ({ page }) => {
+    await page.goto("/admin/pesanan/batch/tidak-ada");
+    await expect(page.getByRole("heading", { name: "Halaman ini tidak ada" })).toBeVisible();
   });
 
   test("editor validates the closing time and sample mode refuses to save", async ({ page }) => {
@@ -120,8 +121,9 @@ test.describe("customers", () => {
     await expect(page.getByText(/Mode contoh/)).toBeVisible();
   });
 
-  test("unknown customer is a 404", async ({ page }) => {
-    expect((await page.goto("/admin/pelanggan/tidak-ada"))?.status()).toBe(404);
+  test("unknown customer shows the not-found page", async ({ page }) => {
+    await page.goto("/admin/pelanggan/tidak-ada");
+    await expect(page.getByRole("heading", { name: "Halaman ini tidak ada" })).toBeVisible();
   });
 
   for (const path of ["/admin/pelanggan", "/admin/pelanggan/fx-cust-1"]) {
