@@ -15,6 +15,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
       { label: "Batch", href: "/admin/pesanan/batch" },
       { label: "Kode promo", href: "/admin/pesanan/kode" },
       { label: "Pelanggan", href: "/admin/pelanggan" },
+      { label: "Pembayaran", href: "/admin/pengaturan/pembayaran" },
     ],
   },
   {

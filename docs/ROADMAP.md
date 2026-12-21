@@ -158,7 +158,7 @@ Kode epik: **E{fase}.{nomor}**. Ketergantungan ditulis di kolom terakhir. "Desai
 | E3.4 | ✓ | Titipan tiga langkah (keranjang, data pembeli, terkirim), kode promo, persetujuan privasi |
 | E3.5 | ◐ | Halaman status, unggah bukti, batal oleh pembeli. Ubah isi pesanan oleh pembeli belum ada |
 | E3.6 | ✓ | Inbox bertab dengan pencarian, detail, konfirmasi per barang, total terkonfirmasi otomatis |
-| E3.7 | ◐ | Catat pembayaran, verifikasi/tolak bukti, refund dan kredit, bukti lewat URL bertanda tangan. Layar pengaturan rekening dan QRIS belum ada |
+| E3.7 | ◐ | Catat pembayaran, verifikasi/tolak bukti, refund dan kredit, bukti lewat URL bertanda tangan. Pengaturan rekening dan batas bayar ada (`/admin/pengaturan/pembayaran`, pemilik saja). Unggah gambar QRIS belum ada |
 | E3.8 | ✓ | Layar batch (daftar, buat, buka, tutup) dan daftar belanja per brand dan model (O4). Opsi O4.2 "announcement otomatis" dan "tutup otomatis" belum ada: butuh kolom baru. Tanpa itu, batch yang lewat waktu tutup tidak lagi diterima pembeli karena pengecekan memakai `closes_at` |
 | E3.9 | ◐ | Templat WhatsApp satu ketukan + `notification_log`. Resi kurir dan serah terima belum ada layarnya |
 | E3.10 | ✓ | Kode promo bekerja di checkout, dan layar admin kode promo (O5.3–O5.4) membuat dan mengubahnya. Promosi pendamping kode selalu nonaktif supaya tidak mengubah harga katalog |
@@ -167,7 +167,7 @@ Kode epik: **E{fase}.{nomor}**. Ketergantungan ditulis di kolom terakhir. "Desai
 | E3.13 | ◐ | Anonimkan pelanggan jadi (migrasi 0206, layar O5.2, bukti bayar ikut dihapus). Retensi otomatis belum ada. Teks Privasi dan Syarat butuh tinjauan hukum pemilik |
 | E3.14 | ○ | Butuh proyek Supabase asli |
 
-Rancangan O3–O5 sudah disetujui dan mencakup pembayaran, batch, pelanggan, dan kode promo. Yang belum punya rancangan: layar pengaturan rekening dan QRIS, serta layar riwayat audit log. Rancang dan setujui dulu sebelum dibangun.
+Rancangan O3–O5 sudah disetujui dan mencakup pembayaran, batch, pelanggan, dan kode promo. Yang belum punya rancangan: layar riwayat audit log. Form pengaturan pembayaran memakai pola layar Pengaturan yang sudah disetujui. Rancang dan setujui dulu sebelum dibangun.
 
 ### F4 dan F5
 

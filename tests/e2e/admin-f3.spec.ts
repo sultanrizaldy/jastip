@@ -131,3 +131,21 @@ test.describe("customers", () => {
     });
   }
 });
+
+test.describe("payment settings", () => {
+  test("shows the sample account and validates before saving", async ({ page }) => {
+    await page.goto("/admin/pengaturan/pembayaran");
+    await expect(page.getByLabel("Bank 1")).toHaveValue("BCA");
+    await page.getByLabel("Nomor rekening").fill("12AB");
+    await page.getByRole("button", { name: "Simpan pengaturan pembayaran" }).click();
+    await expect(page.getByText(/hanya angka, spasi, atau strip/)).toBeVisible();
+    await page.getByLabel("Nomor rekening").fill("123 456 7890");
+    await page.getByRole("button", { name: "Simpan pengaturan pembayaran" }).click();
+    await expect(page.getByText(/Mode contoh/)).toBeVisible();
+  });
+
+  test("has no a11y violations or overflow", async ({ page }) => {
+    await page.goto("/admin/pengaturan/pembayaran");
+    await audit(page);
+  });
+});

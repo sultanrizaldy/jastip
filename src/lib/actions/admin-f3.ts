@@ -6,6 +6,7 @@ import { fixturesEnabled } from "@/lib/fixtures";
 import { TAGS } from "@/lib/queries/cache";
 import {
   batchInputSchema,
+  paymentSettingsSchema,
   promoCodeInputSchema,
   type BatchInput,
   type PromoCodeInput,
@@ -208,5 +209,37 @@ export async function anonymizeCustomer(customerId: string): Promise<ActionResul
         : "Belum bisa menganonimkan. Coba lagi.",
     );
   revalidatePath("/admin/pelanggan");
+  return { ok: true };
+}
+
+/**
+ * Rekening dan batas waktu bayar (`private.payment`). Hanya pemilik; editor tidak melihat rekening
+ * (RLS settings). Gambar QRIS yang sudah ada dipertahankan.
+ */
+export async function savePaymentSettings(input: unknown): Promise<ActionResult> {
+  const session = await requireAdmin(["owner"]);
+  const p = paymentSettingsSchema.safeParse(input);
+  if (!p.success) {
+    const issue = p.error.issues[0]!;
+    return fail(issue.message, issue.path.join("."));
+  }
+  if (fixturesEnabled()) return fail(SAMPLE_MODE);
+  const db = await createServerSupabase();
+  const { data: cur } = await db
+    .from("settings")
+    .select("value")
+    .eq("key", "private.payment")
+    .maybeSingle();
+  const qrisPath =
+    cur?.value && typeof cur.value === "object" && "qrisPath" in cur.value
+      ? ((cur.value as { qrisPath: string | null }).qrisPath ?? null)
+      : null;
+  const { error } = await db.from("settings").upsert({
+    key: "private.payment",
+    value: { ...p.data, note: p.data.note || null, qrisPath },
+    updated_by: session.userId,
+  });
+  if (error) return fail(dbMessage(error));
+  revalidatePath("/admin/pengaturan/pembayaran");
   return { ok: true };
 }

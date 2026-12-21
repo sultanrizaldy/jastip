@@ -60,3 +60,21 @@ export const promoCodeInputSchema = z
     path: ["endsAt"],
   });
 export type PromoCodeInput = z.infer<typeof promoCodeInputSchema>;
+
+const bankLine = z.object({
+  bank: z.string().trim().min(1, "Isi nama bank.").max(40, "Nama bank maksimal 40 huruf."),
+  number: z
+    .string()
+    .trim()
+    .min(4, "Nomor rekening terlalu pendek.")
+    .max(40, "Nomor rekening maksimal 40 karakter.")
+    .regex(/^[0-9 -]+$/, "Nomor rekening hanya angka, spasi, atau strip."),
+  holder: z.string().trim().min(1, "Isi nama pemilik rekening.").max(80),
+});
+
+export const paymentSettingsSchema = z.object({
+  banks: z.array(bankLine).max(4, "Maksimal 4 rekening."),
+  deadlineHours: z.number().int().min(1, "Minimal 1 jam.").max(168, "Maksimal 168 jam (7 hari)."),
+  note: z.string().trim().max(280, "Catatan maksimal 280 huruf.").nullable().default(null),
+});
+export type PaymentSettingsInput = z.infer<typeof paymentSettingsSchema>;

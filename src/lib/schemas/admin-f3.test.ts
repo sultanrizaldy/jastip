@@ -53,3 +53,30 @@ describe("promoCodeInputSchema", () => {
     expect(r.success).toBe(false);
   });
 });
+
+import { paymentSettingsSchema } from "./admin-f3";
+
+describe("paymentSettingsSchema", () => {
+  const ok = {
+    banks: [{ bank: "BCA", number: "123 456 7890", holder: "Nama Pemilik" }],
+    deadlineHours: 24,
+    note: null,
+  };
+  it("accepts a valid setup and allows no bank yet", () => {
+    expect(paymentSettingsSchema.safeParse(ok).success).toBe(true);
+    expect(paymentSettingsSchema.safeParse({ ...ok, banks: [] }).success).toBe(true);
+  });
+  it("rejects letters in the account number and more than four banks", () => {
+    expect(
+      paymentSettingsSchema.safeParse({ ...ok, banks: [{ ...ok.banks[0]!, number: "12AB 34" }] })
+        .success,
+    ).toBe(false);
+    expect(
+      paymentSettingsSchema.safeParse({ ...ok, banks: Array(5).fill(ok.banks[0]) }).success,
+    ).toBe(false);
+  });
+  it("keeps the payment deadline between one hour and seven days", () => {
+    expect(paymentSettingsSchema.safeParse({ ...ok, deadlineHours: 0 }).success).toBe(false);
+    expect(paymentSettingsSchema.safeParse({ ...ok, deadlineHours: 169 }).success).toBe(false);
+  });
+});
