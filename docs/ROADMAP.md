@@ -165,11 +165,11 @@ Kode epik: **E{fase}.{nomor}**. Ketergantungan ditulis di kolom terakhir. "Desai
 | E3.9 | ◐ | Templat WhatsApp satu ketukan + `notification_log`. Resi kurir dan serah terima belum ada layarnya |
 | E3.10 | ✓ | Kode promo bekerja di checkout, dan layar admin kode promo (O5.3–O5.4) membuat dan mengubahnya. Promosi pendamping kode selalu nonaktif supaya tidak mengubah harga katalog |
 | E3.11 | ◐ | `audit_log` terisi lewat trigger. Layar riwayat belum ada |
-| E3.12 | ○ | |
-| E3.13 | ◐ | Anonimkan pelanggan jadi (migrasi 0206, layar O5.2, bukti bayar ikut dihapus). Retensi otomatis belum ada. Teks Privasi dan Syarat butuh tinjauan hukum pemilik |
-| E3.14 | ○ | Butuh proyek Supabase asli |
-| E3.15 | ○ | Hari ini semua file lewat Supabase Storage: foto produk (`photo-manager`, `actions/products`), gambar marketing, bukti bayar, impor Sheet. URL foto dibentuk di `lib/images.ts`; database hanya menyimpan path, jadi pindah penyimpanan tidak mengubah skema |
-| E3.16 | ○ | Tidak mendukung R2/S3 sekarang. Syarat: unggah foto produk dari klien harus diganti presigned URL dari server; policy `payment-proofs` yang dijaga RLS harus diganti pemeriksaan peran di server dan ujinya ditulis ulang. Rekomendasi: tetap di Supabase sampai trafik nyata ada |
+| E3.12 | ⏸ | Ditunda atas keputusan pemilik. Dikerjakan sebelum F3 dianggap selesai |
+| E3.13 | ⏸ | Sebagian jadi, sisanya ditunda atas keputusan pemilik. Anonimkan pelanggan jadi (migrasi 0206, layar O5.2, bukti bayar ikut dihapus). Retensi otomatis belum ada. Teks Privasi dan Syarat butuh tinjauan hukum pemilik |
+| E3.14 | ⏸ | Ditunda atas keputusan pemilik. Wajib sebelum menerima pesanan sungguhan: aktifkan PITR, latih pemulihan, uji beban, tinjau teks hukum. Butuh proyek Supabase asli |
+| E3.15 | ✓ | Antarmuka `StorageDriver` di `src/lib/storage/*` dengan driver Supabase. Semua pemanggil (foto produk, marketing, bukti bayar, anonimkan pelanggan, impor Sheet) lewat sana. Unggah foto kini memakai URL bertanda tangan dari server (`requestUploadTarget`), bukan RLS dari browser. Belum diuji di Supabase asli |
+| E3.16 | ◐ | Driver S3/R2 jadi (`STORAGE_DRIVER=s3`, presigned PUT, `aws4fetch`, dua bucket terpisah) dan teruji dengan tes unit. Belum diuji ke R2 asli, dan skrip pindah data file lama belum ada. Langkah pasang di DEPLOYMENT §3.4 |
 
 Rancangan O3–O5 sudah disetujui dan mencakup pembayaran, batch, pelanggan, dan kode promo. Yang belum punya rancangan: layar riwayat audit log. Form pengaturan pembayaran memakai pola layar Pengaturan yang sudah disetujui. Rancang dan setujui dulu sebelum dibangun.
 

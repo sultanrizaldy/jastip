@@ -120,7 +120,9 @@ Anak di bawah umur: situs tidak menargetkan pembeli di bawah 13 tahun. Pembeli r
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publik | Aman karena dibatasi RLS |
 | Garam harian sesi analitik | Server, dibuat per hari | Tidak disimpan di kode |
 | Kunci Sentry, token CI | Rahasia CI | |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Variabel lingkungan server, hanya bila `STORAGE_DRIVER=s3` | Tidak pernah di klien. Unggahan dari browser memakai URL bertanda tangan 10 menit |
 
+- **Penyimpanan S3/R2:** bukti bayar hidup di bucket privat tanpa domain publik dan dibaca lewat URL bertanda tangan 5 menit. URL unggah menandatangani `Content-Type` tetapi tidak bisa membatasi ukuran file, jadi batas ukuran bergantung pada kompresi di perangkat admin; unggahan hanya untuk admin berperan `owner` atau `editor`. Bila bucket yang sama dipakai untuk publik dan privat, aplikasi menolak mulai.
 - `.env*` ada di `.gitignore`. `.env.example` hanya berisi nama variabel.
 - **Pemindaian rahasia** di CI (mis. gitleaks) dan push protection GitHub diaktifkan.
 - **Rotasi:** kunci dirotasi bila ada dugaan bocor, dan terjadwal setiap 6 bulan. Prosedur rotasi ada di DEPLOYMENT.md.

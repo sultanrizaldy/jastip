@@ -14,7 +14,7 @@ import {
   recordPaymentSchema,
   reviewPaymentSchema,
 } from "@/lib/schemas/admin-order";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getStorage } from "@/lib/storage";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { fail, type ActionResult } from "./result";
 
@@ -246,9 +246,10 @@ export async function getProofUrl(paymentId: string): Promise<ActionResult<{ url
     .eq("id", paymentId)
     .maybeSingle();
   if (!row?.proof_path) return fail("Pembayaran ini tidak punya bukti.");
-  const { data, error } = await createAdminClient()
-    .storage.from("payment-proofs")
-    .createSignedUrl(row.proof_path, 300);
-  if (error || !data) return fail("Bukti belum bisa dibuka. Coba lagi sebentar.");
-  return { ok: true, data: { url: data.signedUrl } };
+  try {
+    const url = await getStorage().signedUrl("payment-proofs", row.proof_path, 300);
+    return { ok: true, data: { url } };
+  } catch {
+    return fail("Bukti belum bisa dibuka. Coba lagi sebentar.");
+  }
 }

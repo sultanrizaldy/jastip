@@ -24,7 +24,7 @@
 | Database | Supabase Postgres | Relasional, RLS, FTS, trigram |
 | Search | Postgres FTS (`tsvector`) + `pg_trgm` | Cukup untuk ribuan produk, tanpa layanan tambahan |
 | Auth | Supabase Auth (magic link), hanya admin | Tanpa kata sandi |
-| Storage | Supabase Storage (di balik lapisan `lib/storage`, E3.15) | Satu platform dengan DB. R2/S3 bisa ditambah sebagai implementasi kedua (E3.16) tanpa mengubah pemanggil |
+| Storage | Supabase Storage (di balik lapisan `lib/storage`, E3.15) | Satu platform dengan DB. R2/S3 sudah tersedia sebagai driver kedua (E3.16, `STORAGE_DRIVER=s3`) tanpa mengubah pemanggil |
 | Gambar | `next/image`, AVIF/WebP, blur placeholder | LCP dan bandwidth |
 | Kartu share | `next/og` (Satori) di route handler | Gambar dinamis tanpa layanan tambahan |
 | State klien | Zustand + `persist` (Titipan, favorit) | Ringan, tersimpan di `localStorage` |

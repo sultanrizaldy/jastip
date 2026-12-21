@@ -7,7 +7,8 @@ import { toast } from "@/components/ui/toast";
 import { deleteImage, registerImage, reorderImages } from "@/lib/actions/products";
 import { compressImage } from "@/lib/admin/compress";
 import type { AdminProductDetail } from "@/lib/admin/products";
-import { createBrowserSupabase } from "@/lib/supabase/browser";
+import { requestUploadTarget } from "@/lib/actions/storage";
+import { uploadToTarget } from "@/lib/storage/upload";
 import { RingEditor } from "./ring-editor";
 
 type Img = AdminProductDetail["images"][number];
@@ -37,14 +38,10 @@ export function PhotoManager({
     setJobs((j) => j.map((x) => (x.id === job.id ? { ...x, state: "uploading" } : x)));
     try {
       const { blob, width, height } = await compressImage(job.file);
-      const path = `${productId}/${crypto.randomUUID()}.webp`;
-      const { error } = await createBrowserSupabase()
-        .storage.from("product-images")
-        .upload(path, blob, {
-          contentType: "image/webp",
-          upsert: false,
-        });
-      if (error) throw error;
+      const ticket = await requestUploadTarget({ kind: "product", productId });
+      if (!ticket.ok) throw new Error(ticket.error);
+      const path = ticket.data.target.path;
+      await uploadToTarget(ticket.data.target, blob);
       const res = await registerImage({ productId, path, width, height });
       if (!res.ok) throw new Error(res.error);
       setImages((cur) => {

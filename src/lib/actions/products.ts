@@ -11,6 +11,7 @@ import {
   variantInputSchema,
   type ProductInput,
 } from "@/lib/schemas/product";
+import { getStorage } from "@/lib/storage";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { fail, type ActionResult } from "./result";
 
@@ -251,7 +252,10 @@ export async function deleteImage(imageId: string): Promise<ActionResult> {
     return fail(
       "Foto belum bisa dihapus. Mungkin ini satu-satunya foto produk yang sedang tayang.",
     );
-  await db.storage.from("product-images").remove([data.storage_path]);
+  // Best effort: the row is already gone, an orphan file is cleaned up later rather than failing the delete.
+  await getStorage()
+    .remove("product-images", [data.storage_path])
+    .catch(() => undefined);
   bust(data.product_id);
   return { ok: true };
 }

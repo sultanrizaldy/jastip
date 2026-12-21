@@ -11,6 +11,7 @@ import {
   type BatchInput,
   type PromoCodeInput,
 } from "@/lib/schemas/admin-f3";
+import { getStorage } from "@/lib/storage";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { fail, type ActionResult } from "./result";
@@ -190,9 +191,11 @@ export async function anonymizeCustomer(customerId: string): Promise<ActionResul
     .not("proof_path", "is", null);
   const paths = (proofs ?? []).flatMap((p) => (p.proof_path ? [p.proof_path] : []));
   if (paths.length > 0) {
-    const { error } = await admin.storage.from("payment-proofs").remove(paths);
-    if (error)
+    try {
+      await getStorage().remove("payment-proofs", paths);
+    } catch {
       return fail("Bukti bayar belum bisa dihapus. Pelanggan belum dianonimkan, coba lagi.");
+    }
     await admin
       .from("payments")
       .update({ proof_path: null })

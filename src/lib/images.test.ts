@@ -15,6 +15,16 @@ describe("storageUrl", () => {
   });
 });
 
+describe("storageUrl with a public storage domain", () => {
+  it("uses NEXT_PUBLIC_STORAGE_BASE_URL and keeps the logical bucket as the first segment", () => {
+    vi.stubEnv("NEXT_PUBLIC_STORAGE_BASE_URL", "https://img.example.com/");
+    expect(storageUrl("p1/a.webp")).toBe("https://img.example.com/product-images/p1/a.webp");
+    expect(storageUrl("hero.webp", "marketing-assets")).toBe(
+      "https://img.example.com/marketing-assets/hero.webp",
+    );
+  });
+});
+
 describe("productAlt", () => {
   it("prefers written alt, else brand + name + color", () => {
     expect(productAlt({ brand: "Nike", name: "Pegasus", color: "Black" })).toBe(

@@ -28,6 +28,9 @@ Aturan:
 | `SENTRY_DSN`, `SENTRY_AUTH_TOKEN` | DSN ya, token tidak | Vercel, CI | Pelaporan error dan sourcemap |
 | `CRON_SECRET` | tidak | Vercel | Mengamankan endpoint cron |
 | `ANALYTICS_SALT_SEED` | tidak | Vercel | Benih garam harian sesi analitik |
+| `STORAGE_DRIVER` | tidak | server dan skrip impor | `supabase` (bawaan) atau `s3`. Lihat bagian 3.4 |
+| `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_BUCKET`, `S3_PRIVATE_BUCKET` | tidak | server dan skrip impor | Hanya dengan `STORAGE_DRIVER=s3`. Kunci tidak pernah di klien atau `NEXT_PUBLIC_*` |
+| `NEXT_PUBLIC_STORAGE_BASE_URL` | ya | semua | Domain publik bucket publik (mis. domain kustom R2). Kosong berarti URL publik Supabase |
 
 `.env.example` memuat semua nama tanpa nilai. `.env.local` tidak pernah di-commit.
 
@@ -41,6 +44,18 @@ Aturan:
 5. Terapkan migrasi: `supabase db push`.
 6. Buat bucket: `product-images` dan `marketing-assets` (publik), `payment-proofs` dan `exports` (privat), dengan policy dari DATA_MODEL.md bagian 10.
 7. Tambahkan admin pertama: buat pengguna lewat undangan lalu isi `admins` dengan peran `owner`.
+
+### 3.4 Penyimpanan S3/R2 (opsional)
+
+Bawaannya Supabase Storage dan tidak perlu apa pun di sini. Pindah ke Cloudflare R2 atau S3 hanya bila biaya transfer gambar mulai terasa. Database hanya menyimpan path, jadi skema tidak berubah.
+
+1. Buat **dua bucket**: satu publik untuk `product-images/` dan `marketing-assets/`, satu **privat** untuk bukti bayar. Bucket privat tidak boleh diberi domain publik, dan kode menolak konfigurasi yang memakai bucket yang sama untuk keduanya.
+2. Pasang domain kustom hanya pada bucket publik; isi `NEXT_PUBLIC_STORAGE_BASE_URL` dengan domain itu.
+3. Buat kunci API khusus kedua bucket (baca, tulis, hapus). Simpan di variabel server Vercel, bukan di repo.
+4. Atur CORS bucket publik: izinkan `PUT` dari asal situs, dengan header `Content-Type`. Foto produk diunggah dari browser admin lewat URL bertanda tangan yang berlaku 10 menit.
+5. Isi `STORAGE_DRIVER=s3` dan semua `S3_*`, lalu deploy ulang. Hosting gambar baru masuk otomatis ke `remotePatterns` dan CSP lewat `NEXT_PUBLIC_STORAGE_BASE_URL` dan `S3_ENDPOINT`.
+6. **Pindahkan file lama** sebelum beralih: salin isi bucket Supabase `product-images`, `marketing-assets`, dan `payment-proofs` ke bucket baru dengan struktur path yang sama. Bukti bayar memakai path tanpa awalan; dua bucket publik diberi awalan nama bucket logis di dalam bucket publik S3. Skrip pindah data belum ada.
+7. Uji: unggah satu foto produk dari admin, buka produknya, unggah satu bukti bayar dari halaman pesanan uji, lalu buka bukti itu dari admin.
 
 ### 3.2 Vercel
 1. Impor repositori `sultanrizaldy/jastip`.

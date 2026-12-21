@@ -1,12 +1,13 @@
 /** Pembentuk URL foto dari path Storage. Database menyimpan path, bukan URL. */
 
-export type ImageBucket = "product-images" | "marketing-assets";
+import type { Bucket } from "./storage/types";
+import { storageUrl as buildStorageUrl } from "./storage/public-url";
 
-export function storageUrl(path: string, bucket: ImageBucket = "product-images"): string {
-  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!base) throw new Error("NEXT_PUBLIC_SUPABASE_URL belum diatur");
-  return `${base.replace(/\/$/, "")}/storage/v1/object/public/${bucket}/${path.replace(/^\//, "")}`;
-}
+export type ImageBucket = Exclude<Bucket, "payment-proofs">;
+
+/** URL publik foto. Mengikuti driver penyimpanan yang aktif (lihat `lib/storage/public-url.ts`). */
+export const storageUrl = (path: string, bucket: ImageBucket = "product-images"): string =>
+  buildStorageUrl(path, bucket);
 
 /** Alt bermakna: pakai alt tertulis, kalau kosong bentuk dari merek + nama + warna. */
 export function productAlt(
