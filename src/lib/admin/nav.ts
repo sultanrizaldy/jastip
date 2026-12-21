@@ -8,6 +8,17 @@ export interface AdminNavItem {
 export const ADMIN_NAV: AdminNavItem[] = [
   { label: "Dashboard", href: "/admin" },
   {
+    label: "Pesanan",
+    href: "/admin/pesanan",
+    children: [
+      { label: "Inbox", href: "/admin/pesanan" },
+      { label: "Batch", href: "/admin/pesanan/batch" },
+      { label: "Kode promo", href: "/admin/pesanan/kode" },
+      { label: "Pelanggan", href: "/admin/pelanggan" },
+      { label: "Pembayaran", href: "/admin/pengaturan/pembayaran" },
+    ],
+  },
+  {
     label: "Produk",
     href: "/admin/produk",
     children: [
@@ -53,5 +64,6 @@ export const ADMIN_NAV: AdminNavItem[] = [
 /** Lima tab bawah di mobile. Tab fase berikutnya muncul bersama fiturnya. */
 export const ADMIN_TABS = [
   { label: "Dashboard", href: "/admin" },
+  { label: "Pesanan", href: "/admin/pesanan" },
   { label: "Produk", href: "/admin/produk" },
 ];

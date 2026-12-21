@@ -12,7 +12,7 @@ Rilis percaya diri tanpa pengujian manual yang berlebihan. Fokus pada hal yang p
 |---|---|---|---|
 | Statis | TypeScript strict, ESLint | Tipe, gaya, aksesibilitas dasar (`jsx-a11y`) | Detik |
 | Unit | Vitest | Logika murni: harga, hemat, promo, format, pembentuk pesan WhatsApp, skema Zod, UTM | Detik |
-| Basis data | pgTAP atau skrip SQL | RLS, trigger, constraint, fungsi (`estimate_cart`, transisi status) | Puluhan detik |
+| Basis data | pgTAP atau skrip SQL | RLS, trigger, constraint, fungsi (transisi status, `claim_promo_code`) | Puluhan detik |
 | Komponen | Vitest + Testing Library | Komponen dengan logika (filter, Titipan, galeri) | Detik |
 | E2E | Playwright | Alur pembeli dan admin di browser nyata | Menit |
 | Aksesibilitas | axe di Playwright | Pelanggaran kritis di halaman utama | Menit |
@@ -28,7 +28,7 @@ Rilis percaya diri tanpa pengujian manual yang berlebihan. Fokus pada hal yang p
 - Hemat: `save_pct` dibulatkan benar (Campus 00s: 610.000 vs 1.800.000 = 66%), null bila tanpa harga e-commerce atau harga e-commerce ≤ harga jual.
 - Kode promo (F3): batas pakai, jadwal, syarat minimum.
 - Uang selalu integer. Tidak ada pembulatan desimal.
-- Hasil `lib/pricing.ts` dan fungsi basis data `estimate_cart` **sama** (uji kesetaraan dengan data yang sama).
+- Hasil `lib/pricing.ts` dan `lib/orders/estimate.ts` memakai harga yang sama (tidak ada duplikasi aturan di SQL).
 
 ### 3.2 RLS dan izin (basis data)
 Untuk setiap tabel dan peran (anon, editor, cashier, owner): uji bahwa yang seharusnya boleh berhasil dan yang tidak boleh **gagal**.

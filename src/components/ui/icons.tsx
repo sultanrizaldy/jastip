@@ -129,3 +129,25 @@ export const IconWifiOff = (p: IconProps) => (
     <path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M12 20h.01M5 12.5a10 10 0 0 1 3-1.9M10 8.2A10 10 0 0 1 19 12.5" />
   </Svg>
 );
+export const IconClock = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </Svg>
+);
+export const IconUpload = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 16V4M8 8l4-4 4 4M5 14v6h14v-6" />
+  </Svg>
+);
+export const IconPrint = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M7 9V4h10v5M7 17H5v-6h14v6h-2M7 14h10v6H7z" />
+  </Svg>
+);
+export const IconLock = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="5" y="11" width="14" height="9" rx="2" />
+    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+  </Svg>
+);

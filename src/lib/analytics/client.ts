@@ -90,3 +90,6 @@ export function track(type: ClientEventType, meta?: Meta, productId?: string): v
   }
   void fetch("/api/event", { method: "POST", body, keepalive: true }).catch(() => undefined);
 }
+
+/** UTM sesi saat ini, untuk dicatat di pesanan. Hanya sumber, medium, dan kampanye. */
+export const currentUtm = (): Utm => sessionUtm();

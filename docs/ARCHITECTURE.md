@@ -24,7 +24,7 @@
 | Database | Supabase Postgres | Relasional, RLS, FTS, trigram |
 | Search | Postgres FTS (`tsvector`) + `pg_trgm` | Cukup untuk ribuan produk, tanpa layanan tambahan |
 | Auth | Supabase Auth (magic link), hanya admin | Tanpa kata sandi |
-| Storage | Supabase Storage | Satu platform dengan DB |
+| Storage | Supabase Storage (di balik lapisan `lib/storage`, E3.15) | Satu platform dengan DB. R2/S3 bisa ditambah sebagai implementasi kedua (E3.16) tanpa mengubah pemanggil |
 | Gambar | `next/image`, AVIF/WebP, blur placeholder | LCP dan bandwidth |
 | Kartu share | `next/og` (Satori) di route handler | Gambar dinamis tanpa layanan tambahan |
 | State klien | Zustand + `persist` (Titipan, favorit) | Ringan, tersimpan di `localStorage` |
@@ -174,7 +174,7 @@ Admin form ─▶ Server Action ─▶ requireRole() ─▶ Zod ─▶ Supabase 
 Titipan (klien) ─▶ POST server action createOrder
    1. rate limit (per IP hash + per nomor WhatsApp)
    2. Zod (nama, nomor, item, idempotency_key)
-   3. estimate_cart() di server (harga dari database, bukan dari klien)
+   3. estimateOrder() di server (harga dari database, bukan dari klien)
    4. insert customers (upsert by whatsapp) + orders + order_items (snapshot) + order_events
    5. kembalikan {number, public_token, whatsapp_url}
 Klien ─▶ buka whatsapp_url ─▶ WhatsApp

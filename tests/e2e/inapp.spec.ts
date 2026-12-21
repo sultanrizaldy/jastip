@@ -36,10 +36,7 @@ for (const [name, userAgent] of Object.entries(AGENTS)) {
     await page.getByRole("button", { name: "Add to Titipan" }).click();
     await page.getByRole("button", { name: /Titipan.*1 barang/ }).click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog.getByRole("link", { name: /Send to admin via WhatsApp/ })).toHaveAttribute(
-      "href",
-      /^https:\/\/wa\.me\//,
-    );
+    await expect(dialog.getByRole("button", { name: "Lanjut: data pembeli" })).toBeEnabled();
     expect(errors).toEqual([]);
     await context.close();
   });

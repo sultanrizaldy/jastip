@@ -31,7 +31,9 @@ test("unknown product returns 404", async ({ page }) => {
   expect(res?.status()).toBe(404);
 });
 
-test("add to Titipan, then send via WhatsApp with server-priced message", async ({ page }) => {
+test("add to Titipan, fill buyer data, then send the saved order via WhatsApp", async ({
+  page,
+}) => {
   await page.goto("/produk/adidas-campus-00s");
   // size is required when the product has variants
   await page.getByRole("button", { name: "Add to Titipan" }).click();
@@ -45,12 +47,28 @@ test("add to Titipan, then send via WhatsApp with server-priced message", async 
   await expect(dialog.getByText("Estimated total (1 items)")).toBeVisible();
   await expect(dialog.getByText("Rp610.000").first()).toBeVisible();
 
-  const send = dialog.getByRole("link", { name: /Send to admin via WhatsApp/ });
-  await expect(send).toHaveAttribute("href", /^https:\/\/wa\.me\/6285121804117\?text=/);
-  const href = decodeURIComponent((await send.getAttribute("href"))!);
-  expect(href).toContain("Adidas Campus 00s (Green) · size 38 · 1x · Rp610.000");
-  expect(href).toContain("Estimasi total: Rp610.000");
-
+  await dialog.getByRole("button", { name: "Lanjut: data pembeli" }).click();
+  await expect(dialog.getByRole("heading", { name: /Data pembeli/ })).toBeVisible();
+  await expect(dialog.getByText("Batch 12")).toBeVisible();
+  await dialog.getByLabel("Nama", { exact: true }).fill("Rani Contoh");
+  await dialog.getByLabel("Nomor WhatsApp").fill("0812 3456 7890");
+  await dialog.locator("label", { hasText: "Aku setuju data ini dipakai" }).click();
   const results = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();
   expect(results.violations).toEqual([]);
+
+  await dialog.getByRole("button", { name: "Kirim Titipan" }).click();
+  await expect(dialog.getByRole("heading", { name: /Pesanan terkirim/ })).toBeVisible();
+  await expect(dialog.getByTestId("order-number")).toHaveText("JP-261220-014");
+
+  const open = dialog.getByRole("link", { name: /Buka WhatsApp/ });
+  await expect(open).toHaveAttribute("href", /^https:\/\/wa\.me\/6285121804117\?text=/);
+  const href = decodeURIComponent((await open.getAttribute("href"))!);
+  expect(href).toContain("(order JP-261220-014)");
+  expect(href).toContain("Adidas Campus 00s (Green) · size 38 · 1x · Rp610.000");
+  expect(href).toContain("Estimasi total: Rp610.000");
+  expect(href).toContain("/pesanan/demomenunggucekxxxxxxx");
+
+  // the cart was emptied once the order was saved
+  await dialog.getByRole("button", { name: "Lanjut belanja" }).click();
+  await expect(page.getByRole("button", { name: /Titipan.*barang/ })).toHaveCount(0);
 });

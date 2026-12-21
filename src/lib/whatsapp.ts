@@ -18,6 +18,10 @@ export interface WaMessageInput {
   /** Mis. "tiktok / bio" dari UTM. */
   source?: string | null;
   note?: string | null;
+  /** Diisi setelah pesanan tercatat (F3): nomor order, kode promo, dan tautan status pembeli. */
+  orderNumber?: string | null;
+  promo?: { code: string; discount: number } | null;
+  statusUrl?: string | null;
 }
 
 function lineText(index: number, l: WaLine, compact: boolean): string {
@@ -29,15 +33,20 @@ function lineText(index: number, l: WaLine, compact: boolean): string {
 }
 
 export function buildTitipanMessage(input: WaMessageInput, compact = false): string {
-  const total = input.lines.reduce((sum, l) => sum + l.unitPrice * l.qty, 0);
+  const subtotal = input.lines.reduce((sum, l) => sum + l.unitPrice * l.qty, 0);
+  const total = subtotal - (input.promo?.discount ?? 0);
   const rows = input.lines.map((l, i) => lineText(i + 1, l, compact));
+  const greeting = input.greeting.replace(/:?\s*$/, "");
   const parts = [
-    input.greeting.replace(/:?\s*$/, ":"),
+    input.orderNumber ? `${greeting} (order ${input.orderNumber}):` : `${greeting}:`,
     ...rows,
-    `Estimasi total: ${formatRupiahCompact(total)}`,
   ];
+  if (input.promo)
+    parts.push(`Kode ${input.promo.code}: -${formatRupiahCompact(input.promo.discount)}`);
+  parts.push(`Estimasi total: ${formatRupiahCompact(total)}`);
   if (input.note?.trim()) parts.push(`Catatan: ${input.note.trim()}`);
   parts.push("Tolong dicek stoknya ya.");
+  if (input.statusUrl) parts.push(`Status: ${input.statusUrl}`);
   if (input.source) parts.push(`Source: ${input.source}`);
   return parts.join("\n");
 }
