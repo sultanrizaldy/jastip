@@ -92,18 +92,18 @@ Kode epik: **E{fase}.{nomor}**. Ketergantungan ditulis di kolom terakhir. "Desai
 | E2.1 | Migrasi 0101–0105: koleksi, batch, modul marketing, promosi, `events`, `daily_stats`, `utm_links`, FAQ, halaman statis | DATA_MODEL | n/a | F1 |
 | E2.2 | Konten berjadwal (`revalidate: 60`, `revalidateTag`) dan fungsi "tayang pada waktu T" | ARCHITECTURE §7 | n/a | E2.1 |
 | E2.3 | Modul beranda: announcement, hero (template A/B/C), banner, highlight | MARKETING §3 | ✔ | E2.2 |
-| E2.4 | Editor marketing di admin + pratinjau + penjadwalan | ADMIN §7 | ○ | E2.3 |
+| E2.4 | Editor marketing di admin + pratinjau + penjadwalan | ADMIN §7 | ✔ A7–A8 | E2.3 |
 | E2.5 | `/bio` dan editor tombol | MARKETING §3 | ✔ | E2.2 |
-| E2.6 | Link kampanye `/go/{kode}`, UTM, baris "Source" di pesan WhatsApp | MARKETING, ANALYTICS | ○ | E2.1 |
+| E2.6 | Link kampanye `/go/{kode}`, UTM, baris "Source" di pesan WhatsApp | MARKETING, ANALYTICS | ✔ A8 | E2.1 |
 | E2.7 | Kartu share dengan `next/og` (story, feed, preview link) | MARKETING §3 | ✔ | E1.8 |
-| E2.8 | Promosi dan harga efektif, label otomatis, "Last call" | MARKETING §4 | ○ | E2.1 |
-| E2.9 | Koleksi sebagai kampanye, halaman brand, halaman koleksi | MARKETING §6 | ○ | E2.1 |
-| E2.10 | Search overlay (FTS + pg_trgm, saran, terpopuler) | PRD A7 | ○ | E1.7 |
+| E2.8 | Promosi dan harga efektif, label otomatis, "Last call" | MARKETING §4 | ✔ A9 | E2.1 |
+| E2.9 | Koleksi sebagai kampanye, halaman brand, halaman koleksi | MARKETING §6 | ◐ admin ✔ A9, publik S2 menunggu persetujuan | E2.1 |
+| E2.10 | Search overlay (FTS + pg_trgm, saran, terpopuler) | PRD A7 | ◐ S1 menunggu persetujuan | E1.7 |
 | E2.11 | Status stok per produk dan varian, "Notify me" | PRD B6 | ✔ | E2.1 |
 | E2.12 | Penanda ring di editor foto dan render di publik | ADMIN §6, DESIGN | ✔ | E1.13 |
-| E2.13 | Pengaturan (WhatsApp, sosial, info toko), FAQ dan halaman statis | ADMIN §11 | ○ | E2.1 |
-| E2.14 | Dashboard ringkas (klik per kanal, produk terpopuler) | ADMIN §5, ANALYTICS | ○ | E2.6 |
-| E2.15 | Filter ukuran terstruktur dan "terakhir dilihat" | PRD A11, A10 | ○ | E2.1 |
+| E2.13 | Pengaturan (WhatsApp, sosial, info toko), FAQ dan halaman statis | ADMIN §11 | ◐ S4 dan S5 menunggu persetujuan | E2.1 |
+| E2.14 | Dashboard ringkas (klik per kanal, produk terpopuler) | ADMIN §5, ANALYTICS | ✔ A1 | E2.6 |
+| E2.15 | Filter ukuran terstruktur dan "terakhir dilihat" | PRD A11, A10 | ◐ S3 menunggu persetujuan | E2.1 |
 
 **Status build F2 (branch `claude/f2-marketing`):**
 
@@ -116,7 +116,8 @@ Kode epik: **E{fase}.{nomor}**. Ketergantungan ditulis di kolom terakhir. "Desai
 | E2.7 | ✔ kartu share story, feed, link preview; tombol di produk dan admin | Font Cormorant, Hanken, Reenie dibundel di `src/assets/fonts` |
 | E2.11 | ◐ "Notify me" lewat WhatsApp, tanpa menyimpan nomor | Pencatatan permintaan restock (tabel `restock_requests`) ada di F3 karena memuat data pribadi |
 | E2.12 | ✔ editor ring dan catatan di admin, render publik | Satuan DB per mil; publik memakai persen |
-| E2.4, E2.6, E2.8, E2.9, E2.10, E2.13, E2.14, E2.15 | ○ | **Menunggu desain layar di canvas dan persetujuan pemilik** |
+| E2.4, E2.6, E2.8, E2.14 | ○ | Desain sudah disetujui (A1, A7–A9). Belum dibangun, menunggu giliran |
+| E2.9, E2.10, E2.13, E2.15 | ○ | **Menunggu persetujuan desain** layar baru S1–S5 di canvas (search, koleksi dan brand, ukuran/riwayat/tersimpan, FAQ dan halaman statis, admin konten). Koreksi: catatan sebelumnya yang menyebut delapan epik belum didesain keliru untuk E2.4, E2.6, E2.8, E2.14 |
 
 **Selesai bila:** admin membuat kampanye lengkap tanpa developer dan klik WhatsApp per kanal terlihat.
 
