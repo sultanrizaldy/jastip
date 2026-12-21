@@ -81,3 +81,28 @@ describe("buildWaUrl", () => {
     expect(buildWaUrl("62", "a b&c")).toBe("https://wa.me/62?text=a%20b%26c");
   });
 });
+
+describe("order message (F3)", () => {
+  it("adds the order number, promo and status link", () => {
+    const text = buildTitipanMessage({
+      greeting: "Halo Jastip Premium, aku mau titip",
+      lines: [
+        {
+          brand: "Adidas",
+          name: "Campus 00s",
+          color: "Green",
+          size: "40",
+          qty: 2,
+          unitPrice: 610_000,
+        },
+      ],
+      orderNumber: "JP-261220-014",
+      promo: { code: "TAHUNBARU", discount: 100_000 },
+      statusUrl: "https://example.test/pesanan/abc",
+    });
+    expect(text.split("\n")[0]).toBe("Halo Jastip Premium, aku mau titip (order JP-261220-014):");
+    expect(text).toContain("Kode TAHUNBARU: -Rp100.000");
+    expect(text).toContain("Status: https://example.test/pesanan/abc");
+    expect(text).toMatch(/Estimasi total: Rp1.120.000/);
+  });
+});
