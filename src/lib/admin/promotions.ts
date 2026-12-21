@@ -34,6 +34,8 @@ export async function listAdminPromotions(): Promise<AdminPromotion[]> {
       .from("promotions")
       .select(COLS)
       .in("kind", ["price_percent_off", "price_amount_off"])
+      // Companion rows of promo codes ("Kode X") are managed under Pesanan > Kode promo.
+      .not("name", "like", "Kode %")
       .order("priority")
       .order("created_at", { ascending: false });
     if (error) throw error;

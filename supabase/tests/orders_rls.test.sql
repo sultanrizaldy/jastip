@@ -124,4 +124,27 @@ select t.throws($$select public.claim_promo_code('bb000000-0000-0000-0000-000000
 select t.throws($$select public.release_promo_code('bb000000-0000-0000-0000-000000000001')$$, 'owner cannot release from the browser', '42501');
 reset role;
 
+-- ------------------------------------------------------------ anonymize customer (0206)
+insert into public.customers (id, name, whatsapp, consent_at, consent_version, marketing_opt_in, note) values
+  ('cc000000-0000-0000-0000-000000000002', 'Dinda', '6285712342210', now(), 'v1', true, 'suka size 38');
+insert into public.orders (id, number, public_token, customer_id, subtotal_estimated, idempotency_key, fulfillment, address, buyer_note, admin_note) values
+  ('0d000000-0000-0000-0000-000000000002', 'JP-261220-020', 'abcdefghijklmnopqrstuz',
+   'cc000000-0000-0000-0000-000000000002', 500000, 'idem-key-0020', 'courier',
+   '{"recipient":"Dinda","street":"Jl. Contoh 1","city":"Tangsel","postalCode":"15310"}', 'titip ya', 'pelanggan rewel');
+insert into public.notification_log (order_id, to_whatsapp, template_key, body) values
+  ('0d000000-0000-0000-0000-000000000002', '6285712342210', 'order_received', 'Hai Dinda');
+
+select public.anonymize_customer('cc000000-0000-0000-0000-000000000002');
+select t.ok((select name from public.customers where id = 'cc000000-0000-0000-0000-000000000002') = 'Pelanggan anonim', 'name is replaced');
+select t.ok((select whatsapp from public.customers where id = 'cc000000-0000-0000-0000-000000000002') <> '6285712342210', 'number is replaced');
+select t.ok((select whatsapp from public.customers where id = 'cc000000-0000-0000-0000-000000000002') ~ '^62[0-9]{10}$', 'placeholder keeps the number format');
+select t.ok((select not marketing_opt_in and note is null and anonymized_at is not null from public.customers where id = 'cc000000-0000-0000-0000-000000000002'), 'consent, note and timestamp updated');
+select t.ok((select address->>'street' = '[dihapus]' and buyer_note is null and admin_note is null from public.orders where id = '0d000000-0000-0000-0000-000000000002'), 'order personal data removed');
+select t.ok((select subtotal_estimated from public.orders where id = '0d000000-0000-0000-0000-000000000002') = 500000, 'order amounts stay for bookkeeping');
+select t.ok((select to_whatsapp <> '6285712342210' and body = '[dihapus]' from public.notification_log where order_id = '0d000000-0000-0000-0000-000000000002'), 'message log is scrubbed');
+select t.throws($$select public.anonymize_customer('cc000000-0000-0000-0000-000000000002')$$, 'cannot anonymize twice', 'P0002');
+select t.as_user('authenticated', '00000000-0000-0000-0000-0000000000c1');
+select t.throws($$select public.anonymize_customer('cc000000-0000-0000-0000-000000000001')$$, 'even an owner cannot call it from the browser', '42501');
+reset role;
+
 rollback;

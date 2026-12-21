@@ -401,6 +401,7 @@ Aplikasi publik **hanya** membaca view ini, tidak langsung dari `products`.
 |---|---|
 | `active_promotions(at timestamptz)` | Daftar promosi aktif pada waktu tertentu |
 | ~~`estimate_cart(items jsonb, code text)`~~ | **Diganti** oleh `estimateOrder` di `src/lib/orders/estimate.ts` (TypeScript, dipakai server). Satu sumber kebenaran dengan `lib/pricing.ts` dan tanpa menduplikasi aturan harga di SQL |
+| `anonymize_customer(uuid)` | Mengganti nama, nomor, catatan, dan alamat pelanggan dengan penanda, mengosongkan catatan pesanan dan log pesan. Pesanan dan angka tetap. Hanya `service_role`; action menghapus bukti bayar dari storage lebih dulu (migrasi 0206) |
 | `claim_promo_code(uuid)` / `release_promo_code(uuid)` | Menambah atau mengembalikan satu pemakaian kode promo secara atomik. Hanya `service_role`. Mengembalikan false bila kode habis, nonaktif, atau di luar jadwal (migrasi 0205) |
 | `next_order_number()` | Nomor `JP-YYMMDD-NNN`, urut per hari, aman dari balapan (advisory lock) |
 | `refresh_daily_stats(day date)` | Mengisi `daily_stats` dari `events` |
