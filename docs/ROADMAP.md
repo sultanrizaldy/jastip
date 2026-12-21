@@ -101,7 +101,7 @@ Kode epik: **E{fase}.{nomor}**. Ketergantungan ditulis di kolom terakhir. "Desai
 | E2.10 | Search overlay (FTS + pg_trgm, saran, terpopuler) | PRD A7 | ✔ S1 disetujui, dibangun | E1.7 |
 | E2.11 | Status stok per produk dan varian, "Notify me" | PRD B6 | ✔ | E2.1 |
 | E2.12 | Penanda ring di editor foto dan render di publik | ADMIN §6, DESIGN | ✔ | E1.13 |
-| E2.13 | Pengaturan (WhatsApp, sosial, info toko), FAQ dan halaman statis | ADMIN §11 | ◐ S4 publik dibangun (/faq, halaman statis); S5 admin belum | E2.1 |
+| E2.13 | Pengaturan (WhatsApp, sosial, info toko), FAQ dan halaman statis | ADMIN §11 | ✔ S4 publik dan S5 admin (pengaturan, FAQ, halaman statis dengan kunci tinjauan hukum); layar brand/kategori/tag sudah ada sejak F1 | E2.1 |
 | E2.14 | Dashboard ringkas (klik per kanal, produk terpopuler) | ADMIN §5, ANALYTICS | ✔ A1 | E2.6 |
 | E2.15 | Filter ukuran terstruktur dan "terakhir dilihat" | PRD A11, A10 | ◐ S3 dibangun: filter ukuran, Tersimpan, terakhir dilihat; kartu "Ukuran ..." menunggu kolom ukuran di view | E2.1 |
 

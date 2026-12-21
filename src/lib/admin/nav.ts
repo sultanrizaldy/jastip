@@ -28,6 +28,15 @@ export const ADMIN_NAV: AdminNavItem[] = [
     ],
   },
   {
+    label: "Konten",
+    href: "/admin/konten/faq",
+    children: [
+      { label: "FAQ", href: "/admin/konten/faq" },
+      { label: "Halaman statis", href: "/admin/konten/halaman" },
+      { label: "Pengaturan toko", href: "/admin/pengaturan" },
+    ],
+  },
+  {
     label: "Katalog",
     href: "/admin/katalog/brand",
     children: [
