@@ -145,6 +145,8 @@ Kode epik: **E{fase}.{nomor}**. Ketergantungan ditulis di kolom terakhir. "Desai
 | E3.12 | Cek pesanan tanpa kata sandi, notifikasi restock, panduan ukuran | PRD K2, G8, B10 | ○ | E3.5 |
 | E3.13 | Privasi: kebijakan, persetujuan, anonimkan pelanggan, retensi otomatis | SECURITY §9 | ○ | E3.1 |
 | E3.14 | PITR, latihan pemulihan, uji beban, tinjauan hukum | SECURITY §12, TESTING §6 | n/a | E3.13 |
+| E3.15 | **Lapisan penyimpanan**: antarmuka tunggal (`src/lib/storage/*`) untuk unggah, hapus, URL publik, dan URL bertanda tangan, dengan implementasi Supabase Storage. Semua pemanggil `.storage.from(...)` dipindah ke sana | ARCHITECTURE §Storage | n/a | E3.6 |
+| E3.16 | **R2/S3 (opsional)**: implementasi kedua lewat presigned URL dari server (kunci tidak pernah di klien), CORS, `remotePatterns`, skrip pindah data. Dikerjakan hanya bila biaya transfer gambar terasa | ARCHITECTURE §Storage, SECURITY | n/a | E3.15 |
 
 **Selesai bila:** pembeli melihat status tanpa bertanya, admin memproses dari inbox, tidak ada pesanan hilang bila WhatsApp gagal terbuka.
 
@@ -166,6 +168,8 @@ Kode epik: **E{fase}.{nomor}**. Ketergantungan ditulis di kolom terakhir. "Desai
 | E3.12 | ○ | |
 | E3.13 | ◐ | Anonimkan pelanggan jadi (migrasi 0206, layar O5.2, bukti bayar ikut dihapus). Retensi otomatis belum ada. Teks Privasi dan Syarat butuh tinjauan hukum pemilik |
 | E3.14 | ○ | Butuh proyek Supabase asli |
+| E3.15 | ○ | Hari ini semua file lewat Supabase Storage: foto produk (`photo-manager`, `actions/products`), gambar marketing, bukti bayar, impor Sheet. URL foto dibentuk di `lib/images.ts`; database hanya menyimpan path, jadi pindah penyimpanan tidak mengubah skema |
+| E3.16 | ○ | Tidak mendukung R2/S3 sekarang. Syarat: unggah foto produk dari klien harus diganti presigned URL dari server; policy `payment-proofs` yang dijaga RLS harus diganti pemeriksaan peran di server dan ujinya ditulis ulang. Rekomendasi: tetap di Supabase sampai trafik nyata ada |
 
 Rancangan O3–O5 sudah disetujui dan mencakup pembayaran, batch, pelanggan, dan kode promo. Yang belum punya rancangan: layar riwayat audit log. Form pengaturan pembayaran memakai pola layar Pengaturan yang sudah disetujui. Rancang dan setujui dulu sebelum dibangun.
 
