@@ -3,7 +3,7 @@ import { Wordmark } from "@/components/brand/wordmark";
 import { cn } from "@/lib/cn";
 import { NAV_ITEMS } from "@/lib/site-nav";
 import { MobileMenu } from "./mobile-menu";
-import { SearchPill } from "./search-pill";
+import { SearchHost, SearchIconButton, SearchPill } from "./search-pill";
 import { TitipanButton } from "./titipan-button";
 
 /** Header: desktop tiga kolom (menu / wordmark / aksi), mobile menu / wordmark / Titipan (DESIGN 4.6). */
@@ -35,10 +35,12 @@ export function Header() {
           <Wordmark />
         </Link>
         <div className="flex items-center justify-end gap-3">
-          <SearchPill className="hidden w-[240px] lg:block" />
+          <SearchPill className="hidden w-[260px] lg:flex" />
+          <SearchIconButton className="lg:hidden" />
           <TitipanButton />
         </div>
       </div>
+      <SearchHost />
     </header>
   );
 }

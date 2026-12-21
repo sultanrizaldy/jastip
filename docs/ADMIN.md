@@ -355,7 +355,7 @@ Tidak ada hijau atau merah baru. Warna tidak pernah satu-satunya penanda: selalu
 ### 18.5 Belum dirancang (pola sudah ada)
 Pembuatan dan penutupan batch, daftar pelanggan (rancang bersama F3). Layout tablet 768.
 
-Dirancang di canvas board **S5** dan **menunggu persetujuan pemilik** (belum disetujui, belum dibangun penuh): pengaturan toko dan sosial, FAQ, halaman statis dengan kunci tinjauan hukum, serta daftar brand, kategori, tag. Daftar brand, kategori, tag sudah dibangun di F1 tanpa rancangan, jadi S5.4 perlu ditinjau.
+Dirancang di canvas board **S5** dan **disetujui pemilik** (belum dibangun): pengaturan toko dan sosial, FAQ, halaman statis dengan kunci tinjauan hukum, serta daftar brand, kategori, tag. Daftar brand, kategori, tag sudah dibangun di F1 tanpa rancangan, jadi S5.4 perlu ditinjau.
 
 ### 18.6 Catatan desain yang perlu diputuskan
 - Warna status Archived dan Hidden cukup mirip. Jika membingungkan, Archived bisa disembunyikan dari filter bawaan.

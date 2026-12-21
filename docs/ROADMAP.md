@@ -97,13 +97,13 @@ Kode epik: **E{fase}.{nomor}**. Ketergantungan ditulis di kolom terakhir. "Desai
 | E2.6 | Link kampanye `/go/{kode}`, UTM, baris "Source" di pesan WhatsApp | MARKETING, ANALYTICS | ✔ A8 | E2.1 |
 | E2.7 | Kartu share dengan `next/og` (story, feed, preview link) | MARKETING §3 | ✔ | E1.8 |
 | E2.8 | Promosi dan harga efektif, label otomatis, "Last call" | MARKETING §4 | ✔ A9 | E2.1 |
-| E2.9 | Koleksi sebagai kampanye, halaman brand, halaman koleksi | MARKETING §6 | ◐ admin ✔ A9, publik S2 menunggu persetujuan | E2.1 |
-| E2.10 | Search overlay (FTS + pg_trgm, saran, terpopuler) | PRD A7 | ◐ S1 menunggu persetujuan | E1.7 |
+| E2.9 | Koleksi sebagai kampanye, halaman brand, halaman koleksi | MARKETING §6 | ◐ admin ✔ A9, publik ✔ S2 (belum dibangun) | E2.1 |
+| E2.10 | Search overlay (FTS + pg_trgm, saran, terpopuler) | PRD A7 | ✔ S1 disetujui, dibangun | E1.7 |
 | E2.11 | Status stok per produk dan varian, "Notify me" | PRD B6 | ✔ | E2.1 |
 | E2.12 | Penanda ring di editor foto dan render di publik | ADMIN §6, DESIGN | ✔ | E1.13 |
-| E2.13 | Pengaturan (WhatsApp, sosial, info toko), FAQ dan halaman statis | ADMIN §11 | ◐ S4 dan S5 menunggu persetujuan | E2.1 |
+| E2.13 | Pengaturan (WhatsApp, sosial, info toko), FAQ dan halaman statis | ADMIN §11 | ◐ S4 dan S5 disetujui (belum dibangun) | E2.1 |
 | E2.14 | Dashboard ringkas (klik per kanal, produk terpopuler) | ADMIN §5, ANALYTICS | ✔ A1 | E2.6 |
-| E2.15 | Filter ukuran terstruktur dan "terakhir dilihat" | PRD A11, A10 | ◐ S3 menunggu persetujuan | E2.1 |
+| E2.15 | Filter ukuran terstruktur dan "terakhir dilihat" | PRD A11, A10 | ◐ S3 disetujui (belum dibangun) | E2.1 |
 
 **Status build F2 (branch `claude/f2-marketing`):**
 
@@ -117,7 +117,7 @@ Kode epik: **E{fase}.{nomor}**. Ketergantungan ditulis di kolom terakhir. "Desai
 | E2.11 | ◐ "Notify me" lewat WhatsApp, tanpa menyimpan nomor | Pencatatan permintaan restock (tabel `restock_requests`) ada di F3 karena memuat data pribadi |
 | E2.12 | ✔ editor ring dan catatan di admin, render publik | Satuan DB per mil; publik memakai persen |
 | E2.4, E2.6, E2.8, E2.14 | ○ | Desain sudah disetujui (A1, A7–A9). Belum dibangun, menunggu giliran |
-| E2.9, E2.10, E2.13, E2.15 | ○ | **Menunggu persetujuan desain** layar baru S1–S5 di canvas (search, koleksi dan brand, ukuran/riwayat/tersimpan, FAQ dan halaman statis, admin konten). Koreksi: catatan sebelumnya yang menyebut delapan epik belum didesain keliru untuk E2.4, E2.6, E2.8, E2.14 |
+| E2.9, E2.10, E2.13, E2.15 | ○ | **Desain disetujui pemilik** layar baru S1–S5 di canvas (search, koleksi dan brand, ukuran/riwayat/tersimpan, FAQ dan halaman statis, admin konten). Koreksi: catatan sebelumnya yang menyebut delapan epik belum didesain keliru untuk E2.4, E2.6, E2.8, E2.14 |
 
 **Selesai bila:** admin membuat kampanye lengkap tanpa developer dan klik WhatsApp per kanal terlihat.
 

@@ -1,3 +1,4 @@
+import { matchScore, matchesQuery } from "@/lib/search";
 import { PAGE_SIZE, type CatalogFilters } from "@/lib/schemas/filters";
 import type { PublicSettings } from "@/lib/queries/settings";
 import type { Brand, Category } from "@/lib/queries/taxonomy";
@@ -146,10 +147,14 @@ const visible = (p: ProductCardData) => p.status === "available" || p.status ===
 export function fixtureList(f: CatalogFilters): ProductPage {
   let items = fixtureCatalog.filter(visible);
   if (f.q) {
-    const q = f.q.toLowerCase();
-    items = items.filter((p) =>
-      `${p.brand.name} ${p.name} ${p.color ?? ""}`.toLowerCase().includes(q),
-    );
+    const q = f.q;
+    items = items
+      .filter((p) => matchesQuery(`${p.brand.name} ${p.name} ${p.color ?? ""}`, q, p.name))
+      .sort(
+        (x, y) =>
+          matchScore(`${y.brand.name} ${y.name} ${y.color ?? ""}`, q, y.name) -
+          matchScore(`${x.brand.name} ${x.name} ${x.color ?? ""}`, q, x.name),
+      );
   }
   if (f.brand?.length) items = items.filter((p) => f.brand!.includes(p.brand.slug));
   if (f.category?.length) items = items.filter((p) => f.category!.includes(p.category.slug));
@@ -163,7 +168,8 @@ export function fixtureList(f: CatalogFilters): ProductPage {
     save: (a: ProductCardData, b: ProductCardData) =>
       (b.price.savePct ?? -1) - (a.price.savePct ?? -1),
   }[f.sort];
-  items = [...items].sort(by);
+  // Dengan kata kunci, urutan relevansi dari penyaringan dipertahankan (sama dengan search_products).
+  if (!f.q) items = [...items].sort(by);
   const total = items.length;
   const start = (f.page - 1) * PAGE_SIZE;
   return {
