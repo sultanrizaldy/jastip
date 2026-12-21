@@ -28,6 +28,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
     ],
   },
   { label: "Promosi", href: "/admin/promosi" },
+  { label: "Koleksi", href: "/admin/koleksi" },
   {
     label: "Konten",
     href: "/admin/konten/faq",
