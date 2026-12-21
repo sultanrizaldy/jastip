@@ -110,14 +110,20 @@ Kode epik: **E{fase}.{nomor}**. Ketergantungan ditulis di kolom terakhir. "Desai
 | Epik | Status | Catatan |
 |---|---|---|
 | E2.1 | ✔ migrasi 0101–0105 + tes RLS di Postgres lokal | Belum dijalankan terhadap Supabase asli. Catatan implementasi ada di DATA_MODEL §5.5 |
-| E2.2 | ◐ aturan tayang (`lib/marketing/schedule.ts`), `revalidate: 60`, batas jumlah tayang | `revalidateTag(marketing)` dipanggil editor admin (E2.4), yang belum ada |
-| E2.3 | ✔ announcement, hero A/B/C, banner, highlight di beranda, dengan data contoh | Isi tetap dari fixture sampai editor admin (E2.4) ada |
-| E2.5 | ◐ halaman `/bio` | Tombol diisi lewat data; **editor tombol belum** (bagian E2.4). Klik belum dicatat (butuh `/api/event`) |
+| E2.2 | ✔ aturan tayang (`lib/marketing/schedule.ts`), `revalidate: 60`, batas jumlah tayang | Editor admin memanggil `revalidateTag(marketing)` |
+| E2.3 | ✔ announcement, hero A/B/C, banner, highlight di beranda | Di mode contoh isinya dari fixture |
+| E2.4 | ✔ editor announcement, hero, banner, highlight, `/bio` dengan jadwal, urutan, batas tayang, unggah foto | Pratinjau terpisah belum ada: hasilnya dilihat di situs |
+| E2.5 | ✔ halaman `/bio` + editor tombol | Klik dicatat (`bio_click`) |
+| E2.6 | ◐ link kampanye `/go/{kode}` + pembuat link + salin + QR PNG dan SVG + klik 7 dan 30 hari; pelacak klien anonim (`page_view`, `product_view`, `wa_click`, `share`, `bio_click`, `banner_click`) dengan UTM sesi 30 menit dan dukungan DNT dan GPC | **Belum:** baris "Source" di pesan WhatsApp, event `search` dan `follow_click`, kata kunci tanpa hasil. Pelacak dimuat saat browser idle (maks 4 dtk), jadi pengunjung yang pergi sebelum itu tidak tercatat |
 | E2.7 | ✔ kartu share story, feed, link preview; tombol di produk dan admin | Font Cormorant, Hanken, Reenie dibundel di `src/assets/fonts` |
+| E2.8 | ◐ promosi potongan harga (persen atau nominal; cakupan semua, brand, kategori, koleksi manual, produk; prioritas; tumpuk; jadwal; pratinjau dampak dan tabrakan) dihitung di server pada setiap pembacaan harga | **Belum:** promo fee (gratis fee, potongan fee) menunggu Titipan F3; label otomatis "Last call"; peringatan harga di bawah harga toko + fee. Urutan dan filter harga di katalog masih memakai `effective_price` dari view, jadi belum memperhitungkan promosi |
+| E2.9 | ◐ editor koleksi (manual dan pintar, jadwal, SEO), halaman koleksi dan brand | **Belum:** unggah sampul koleksi; koleksi berakhir 404 tanpa banner "sudah berakhir"; cakupan promosi "koleksi" hanya mengenali koleksi manual |
+| E2.10 | ✔ search overlay | |
 | E2.11 | ◐ "Notify me" lewat WhatsApp, tanpa menyimpan nomor | Pencatatan permintaan restock (tabel `restock_requests`) ada di F3 karena memuat data pribadi |
 | E2.12 | ✔ editor ring dan catatan di admin, render publik | Satuan DB per mil; publik memakai persen |
-| E2.4, E2.6, E2.8, E2.14 | ○ | Desain sudah disetujui (A1, A7–A9). Belum dibangun, menunggu giliran |
-| E2.9, E2.10, E2.13, E2.15 | ○ | **Desain disetujui pemilik** layar baru S1–S5 di canvas (search, koleksi dan brand, ukuran/riwayat/tersimpan, FAQ dan halaman statis, admin konten). Koreksi: catatan sebelumnya yang menyebut delapan epik belum didesain keliru untuk E2.4, E2.6, E2.8, E2.14 |
+| E2.13 | ✔ FAQ, halaman statis (kunci tinjauan hukum), pengaturan toko dan sosial | Teks Privasi dan Syarat belum ada: butuh tinjauan hukum |
+| E2.14 | ◐ dashboard: klik WA 7 dan 30 hari, sesi, tingkat klik WA, per kanal, produk paling diminati, kampanye, klik modul marketing, ringkasan modul tayang | **Belum:** kartu batch dan "perlu tindakan" (F3), kesehatan katalog lanjutan, aktivitas. Rekap hari ini dan kemarin dihitung ulang saat dashboard dibuka; belum ada job harian |
+| E2.15 | ◐ filter ukuran, Tersimpan, terakhir dilihat | Kartu "Ukuran ..." menunggu kolom ukuran di view |
 
 **Selesai bila:** admin membuat kampanye lengkap tanpa developer dan klik WhatsApp per kanal terlihat.
 
