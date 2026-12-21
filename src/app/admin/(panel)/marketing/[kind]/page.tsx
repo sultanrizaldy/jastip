@@ -20,13 +20,14 @@ export default async function AdminMarketingPage({
   const { kind } = await params;
   if (!isModuleKind(kind)) notFound();
   await requireAdmin(["owner", "editor"]);
-  const rows = await listAdminModules(kind);
-  const products =
-    kind === "hero"
-      ? (await listProducts(parseCatalogFilters({}))).items
-          .filter((p) => p.status === "available")
-          .map((p) => ({ id: p.id, name: `${p.brand.name} ${p.name}` }))
-      : [];
+  // Dua query yang tidak saling bergantung: jalan bersamaan, bukan berurutan.
+  const [rows, productList] = await Promise.all([
+    listAdminModules(kind),
+    kind === "hero" ? listProducts(parseCatalogFilters({})) : null,
+  ]);
+  const products = (productList?.items ?? [])
+    .filter((p) => p.status === "available")
+    .map((p) => ({ id: p.id, name: `${p.brand.name} ${p.name}` }));
 
   return (
     <>

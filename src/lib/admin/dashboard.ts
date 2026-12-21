@@ -41,34 +41,40 @@ const EMPTY: Summary = {
 
 /** Modul yang sedang tayang dan yang akan tayang, per jenis. */
 async function campaignModules() {
-  const out: DashboardStats["campaignModules"] = [];
   const names = new Map<string, string>();
-  for (const kind of MODULE_KINDS) {
-    const rows = await listAdminModules(kind);
+  const all = await Promise.all(MODULE_KINDS.map((kind) => listAdminModules(kind)));
+  const out: DashboardStats["campaignModules"] = MODULE_KINDS.map((kind, i) => {
+    const rows = all[i] ?? [];
     for (const r of rows) names.set(`${kind}:${r.id}`, r.title);
-    out.push({
+    return {
       kind,
       label: MODULE_LABELS[kind].plural,
       live: rows.filter((r) => r.status === "live").length,
       scheduled: rows.filter((r) => r.status === "scheduled").length,
-    });
-  }
+    };
+  });
   return { out, names };
 }
 
-export async function getDashboardStats(): Promise<DashboardStats> {
-  const { out: campaigns, names } = await campaignModules();
-  if (fixturesEnabled()) {
-    return {
-      hasData: false,
-      summary: EMPTY,
-      popular7: [],
-      popular30: [],
-      modules: [],
-      campaignModules: campaigns,
-    };
-  }
+/** Klik per modul (banner dan link bio) 30 hari terakhir. Tidak bergantung pada rekap harian. */
+async function recentModuleClicks() {
+  const db = await createServerSupabase();
+  const ev = await db
+    .from("events")
+    .select("type,meta")
+    .in("type", ["banner_click", "bio_click"])
+    .gte("occurred_at", new Date(Date.now() - 30 * 86_400_000).toISOString())
+    .limit(20000);
+  return moduleClicks(
+    (ev.data ?? []).map((e) => ({
+      type: e.type as string,
+      meta: e.meta as Record<string, unknown>,
+    })),
+  );
+}
 
+/** Rekap harian: hitung ulang hari ini dan kemarin, baru baca 30 hari, lalu beri nama produk populer. */
+async function dailySummary() {
   const today = dayWib();
   // Rekap hari ini dan kemarin dihitung ulang saat dashboard dibuka; sisanya dari rekap harian.
   try {
@@ -110,26 +116,40 @@ export async function getDashboardStats(): Promise<DashboardStats> {
   }
   const named = (list: Summary["popular7"]): PopularNamed[] =>
     list.map((p) => ({ ...p, name: nameOf.get(p.productId) ?? "Produk dihapus" }));
-
-  const ev = await db
-    .from("events")
-    .select("type,meta")
-    .in("type", ["banner_click", "bio_click"])
-    .gte("occurred_at", new Date(Date.now() - 30 * 86_400_000).toISOString())
-    .limit(20000);
-  const modules = moduleClicks(
-    (ev.data ?? []).map((e) => ({
-      type: e.type as string,
-      meta: e.meta as Record<string, unknown>,
-    })),
-  ).map((m) => ({ ...m, label: names.get(`${m.module}:${m.id}`) ?? "Modul dihapus" }));
-
   return {
     hasData: rows.length > 0,
     summary,
     popular7: named(summary.popular7),
     popular30: named(summary.popular30),
-    modules,
+  };
+}
+
+export async function getDashboardStats(): Promise<DashboardStats> {
+  if (fixturesEnabled()) {
+    const { out: campaigns } = await campaignModules();
+    return {
+      hasData: false,
+      summary: EMPTY,
+      popular7: [],
+      popular30: [],
+      modules: [],
+      campaignModules: campaigns,
+    };
+  }
+
+  // Tiga cabang yang tidak saling menunggu. Dulu semuanya berurutan (sekitar sembilan perjalanan ke
+  // basis data satu per satu); sekarang waktu totalnya mengikuti cabang terlama.
+  const [{ out: campaigns, names }, daily, clicks] = await Promise.all([
+    campaignModules(),
+    dailySummary(),
+    recentModuleClicks(),
+  ]);
+  return {
+    ...daily,
+    modules: clicks.map((m) => ({
+      ...m,
+      label: names.get(`${m.module}:${m.id}`) ?? "Modul dihapus",
+    })),
     campaignModules: campaigns,
   };
 }

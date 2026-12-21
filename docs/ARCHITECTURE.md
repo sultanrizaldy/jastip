@@ -271,6 +271,17 @@ Detail ancaman dan kontrol ada di [SECURITY.md](./SECURITY.md).
 
 Kartu produk memakai `sizes` yang menyesuaikan jumlah kolom. Rak horizontal memuat foto di luar layar dengan `loading="lazy"`.
 
+### 12.1 Kinerja admin
+
+Admin dinamis dan membaca Supabase di setiap halaman, jadi yang menentukan kecepatan adalah **jumlah perjalanan berurutan ke basis data** dikali jarak ke Supabase. Aturannya:
+
+- **Region fungsi Vercel harus sama dengan region Supabase** (Settings → Functions → Function Region). Fungsi di Amerika dengan basis data di Singapura menambah ratusan milidetik pada setiap query, dan halaman admin memakai beberapa query.
+- **Satu sesi per permintaan.** `getAdminSession` dan `createServerSupabase` dibungkus `cache` dari React, jadi layout dan halaman berbagi hasilnya. Sesi diverifikasi dengan `getClaims()`: lokal bila proyek memakai kunci tanda tangan asimetris, otomatis jatuh ke `getUser()` bila tidak.
+- **Query yang tidak saling bergantung dijalankan dengan `Promise.all`**, bukan `await` berurutan. `getDashboardStats` dulu sekitar sembilan perjalanan berurutan; kini tiga cabang paralel.
+- **Bagian berat di-stream.** Blok statistik dasbor ada di dalam `Suspense` dengan skeleton, supaya kartu kesehatan katalog tampil dulu.
+- **Setiap rute admin punya kerangka.** `src/app/admin/(panel)/loading.tsx` menutupi semua halaman admin; halaman dengan bentuk khusus boleh menambah `loading.tsx` sendiri. Sidebar tetap tampil saat pindah halaman.
+- **Konsekuensi:** karena kerangka dikirim sebelum data siap, halaman admin yang tidak ditemukan menjawab HTTP 200 dengan tampilan "Halaman ini tidak ada", bukan kode 404. Itu tidak berdampak pada SEO karena admin di balik login dan `noindex`; tes memeriksa tampilannya.
+
 ## 13. Aksesibilitas dan reduced motion
 
 Mengikuti DESIGN.md bagian 8. Setiap alur utama diuji Playwright dengan `reducedMotion: "reduce"` dan dengan axe untuk pelanggaran kritis.

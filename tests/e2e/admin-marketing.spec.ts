@@ -20,8 +20,9 @@ for (const kind of KINDS) {
   });
 }
 
-test("unknown marketing kind is a 404", async ({ page }) => {
-  expect((await page.goto("/admin/marketing/tidak-ada"))?.status()).toBe(404);
+test("unknown marketing kind shows the not-found page", async ({ page }) => {
+  await page.goto("/admin/marketing/tidak-ada");
+  await expect(page.getByRole("heading", { name: "Halaman ini tidak ada" })).toBeVisible();
 });
 
 test("announcements show a live status and the limit hint", async ({ page }) => {
