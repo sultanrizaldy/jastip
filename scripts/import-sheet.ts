@@ -9,11 +9,13 @@
  *
  * Env (impor sungguhan): NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
  * Env opsional: SHEET_API_URL (default: endpoint situs lama).
+ * Foto mengikuti STORAGE_DRIVER (supabase bawaan, atau s3 dengan S3_*; lihat .env.example).
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { slugify } from "../src/lib/format";
+import { createStorage } from "../src/lib/storage/factory";
 import {
   CATEGORY_MAP,
   mapSheetRows,
@@ -165,6 +167,7 @@ async function main() {
   }
 
   const client = db;
+  const storage = createStorage(() => client);
   const stats = { created: 0, updated: 0, skippedEdited: 0, imagesOk: 0, imagesFailed: 0 };
   const imageFailures = report.imageFailures as ImageFailure[];
 
@@ -255,10 +258,7 @@ async function main() {
           try {
             const img = await prepareImage(p.imageUrl);
             const path = `${productId}/${randomUUID()}.webp`;
-            const up = await client.storage
-              .from("product-images")
-              .upload(path, img.data, { contentType: "image/webp" });
-            if (up.error) throw up.error;
+            await storage.put("product-images", path, img.data, "image/webp");
             const { error } = await client.from("product_images").insert({
               product_id: productId,
               storage_path: path,

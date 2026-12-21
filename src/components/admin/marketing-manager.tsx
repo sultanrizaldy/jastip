@@ -22,7 +22,8 @@ import {
   type ModuleKind,
 } from "@/lib/admin/marketing-fields";
 import type { ScheduleStatus } from "@/lib/marketing/schedule";
-import { createBrowserSupabase } from "@/lib/supabase/browser";
+import { requestUploadTarget } from "@/lib/actions/storage";
+import { uploadToTarget } from "@/lib/storage/upload";
 
 const STATUS: Record<ScheduleStatus, { label: string; cls: string }> = {
   live: { label: "Tayang", cls: "bg-ink text-white" },
@@ -54,12 +55,10 @@ function ImageField({
     setBusy(true);
     try {
       const { blob } = await compressImage(file, 1600);
-      const path = `${kind}/${crypto.randomUUID()}.webp`;
-      const { error } = await createBrowserSupabase()
-        .storage.from("marketing-assets")
-        .upload(path, blob, { contentType: "image/webp", upsert: false });
-      if (error) throw error;
-      onChange(path);
+      const ticket = await requestUploadTarget({ kind: "marketing", module: kind });
+      if (!ticket.ok) throw new Error(ticket.error);
+      await uploadToTarget(ticket.data.target, blob);
+      onChange(ticket.data.target.path);
     } catch (e) {
       toast(e instanceof Error ? e.message : "Unggahan gagal.");
     } finally {

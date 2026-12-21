@@ -3,6 +3,12 @@ import type { NextConfig } from "next";
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseHost = supabaseUrl ? new URL(supabaseUrl).host : undefined;
 
+// Penyimpanan S3/R2 (opsional, STORAGE_DRIVER=s3): host publik untuk gambar, host S3 untuk unggah langsung.
+const storageBase = process.env.NEXT_PUBLIC_STORAGE_BASE_URL;
+const storageHost = storageBase ? new URL(storageBase).host : undefined;
+const s3Endpoint = process.env.S3_ENDPOINT;
+const s3Host = s3Endpoint ? new URL(s3Endpoint).host : undefined;
+
 const isDev = process.env.NODE_ENV !== "production";
 
 // CSP dasar F0 (docs/SECURITY.md bagian 7). Nonce per-request menyusul bersama middleware di F1.
@@ -10,9 +16,9 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://va.vercel-scripts.com`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob:${supabaseHost ? ` https://${supabaseHost}` : ""} https://lh3.googleusercontent.com`,
+  `img-src 'self' data: blob:${supabaseHost ? ` https://${supabaseHost}` : ""}${storageHost ? ` https://${storageHost}` : ""} https://lh3.googleusercontent.com`,
   "font-src 'self'",
-  `connect-src 'self'${supabaseHost ? ` https://${supabaseHost}` : ""} https://vitals.vercel-insights.com`,
+  `connect-src 'self'${supabaseHost ? ` https://${supabaseHost}` : ""}${s3Host ? ` https://${s3Host}` : ""} https://vitals.vercel-insights.com`,
   "frame-ancestors 'none'",
   "form-action 'self'",
   "base-uri 'self'",
@@ -34,6 +40,7 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
       ...(supabaseHost ? [{ protocol: "https" as const, hostname: supabaseHost }] : []),
+      ...(storageHost ? [{ protocol: "https" as const, hostname: storageHost }] : []),
       { protocol: "https", hostname: "lh3.googleusercontent.com" },
     ],
   },

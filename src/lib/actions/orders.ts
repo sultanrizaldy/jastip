@@ -14,6 +14,7 @@ import { getPublicSettings } from "@/lib/queries/settings";
 import { CURRENT_PRIVACY_VERSION, createOrderSchema } from "@/lib/schemas/order";
 import { MAX_ITEMS_PER_TITIPAN } from "@/lib/pricing";
 import { titipanItemSchema } from "@/lib/schemas/titipan";
+import { getStorage } from "@/lib/storage";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildTitipanLink } from "@/lib/whatsapp";
 import { fail, type ActionResult } from "./result";
@@ -423,11 +424,12 @@ export async function uploadPaymentProof(formData: FormData): Promise<ActionResu
     .reduce((s, p) => s + p.amount, 0);
 
   const path = `${o.id}/${crypto.randomUUID()}.${PROOF_MIME[file.type]}`;
-  const up = await db.storage.from("payment-proofs").upload(path, await file.arrayBuffer(), {
-    contentType: file.type,
-    upsert: false,
-  });
-  if (up.error) return fail("Belum bisa mengunggah. Coba lagi sebentar.");
+  const storage = getStorage();
+  try {
+    await storage.put("payment-proofs", path, await file.arrayBuffer(), file.type);
+  } catch {
+    return fail("Belum bisa mengunggah. Coba lagi sebentar.");
+  }
   const ins = await db.from("payments").insert({
     order_id: o.id,
     kind: "payment",
@@ -436,7 +438,7 @@ export async function uploadPaymentProof(formData: FormData): Promise<ActionResu
     proof_path: path,
   });
   if (ins.error) {
-    await db.storage.from("payment-proofs").remove([path]);
+    await storage.remove("payment-proofs", [path]).catch(() => undefined);
     return fail("Belum bisa menyimpan bukti. Coba lagi sebentar.");
   }
   await db.from("order_events").insert({
