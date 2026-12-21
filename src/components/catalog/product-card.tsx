@@ -96,6 +96,7 @@ export function ProductCard({
           <FavoriteButton
             productId={product.id}
             name={fullName}
+            price={product.price.effective}
             className="absolute top-3 right-3"
           />
           <div className="absolute right-3 bottom-3">

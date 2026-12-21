@@ -12,10 +12,13 @@ import { cn } from "@/lib/cn";
 export function FavoriteButton({
   productId,
   name,
+  price,
   className,
 }: {
   productId: string;
   name: string;
+  /** Harga saat ini, disimpan untuk tanda "Harga turun" di halaman Tersimpan. */
+  price?: number;
   className?: string;
 }) {
   const hydrated = useHydrated();
@@ -31,9 +34,9 @@ export function FavoriteButton({
       variant="white"
       className={className}
       onClick={() => {
-        const nowSaved = toggle(productId);
+        const nowSaved = toggle(productId, price);
         setPopKey((k) => k + 1);
-        if (nowSaved) toast("Disimpan ke Saved");
+        if (nowSaved) toast("Disimpan ke Tersimpan");
       }}
     >
       <span

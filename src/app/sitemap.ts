@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
+import { listCollections } from "@/lib/queries/collections";
 import { listProducts } from "@/lib/queries/products";
+import { listBrands } from "@/lib/queries/taxonomy";
 import { parseCatalogFilters } from "@/lib/schemas/filters";
 
 const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -11,10 +13,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       listProducts({ ...parseCatalogFilters({}), page: i + 2 }),
     ),
   );
+  const [brands, collections] = await Promise.all([listBrands(), listCollections()]);
   const products = [first, ...rest].flatMap((p) => p.items).filter((p) => p.status === "available");
   return [
     { url: site, changeFrequency: "daily", priority: 1 },
     { url: `${site}/katalog`, changeFrequency: "daily", priority: 0.8 },
+    ...brands.map((b) => ({
+      url: `${site}/brand/${b.slug}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.5,
+    })),
+    ...collections.map((c) => ({
+      url: `${site}/koleksi/${c.slug}`,
+      changeFrequency: "daily" as const,
+      priority: 0.7,
+    })),
     ...products.map((p) => ({
       url: `${site}/produk/${p.slug}`,
       lastModified: p.publishedAt ?? undefined,

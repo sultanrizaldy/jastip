@@ -6,7 +6,9 @@ import type { BadgeKind } from "@/components/ui/badge";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Section, SectionHead } from "@/components/home/section";
 import { BuyBox } from "@/components/product/buy-box";
+import { RecentlyViewedLazy } from "@/components/catalog/recently-viewed-lazy";
 import { Gallery } from "@/components/product/gallery";
+import { RecordView } from "@/components/product/record-view";
 import { ShareRow } from "@/components/product/share-row";
 import { formatRupiah } from "@/lib/format";
 import { storageUrl } from "@/lib/images";
@@ -136,6 +138,8 @@ export default async function ProductPage({ params }: { params: Params }) {
           <ProductGrid products={related} className="xl:grid-cols-4" />
         </Section>
       ) : null}
+      <RecordView productId={product.id} />
+      <RecentlyViewedLazy excludeId={product.id} />
     </>
   );
 }

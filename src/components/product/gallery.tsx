@@ -71,7 +71,12 @@ export function Gallery({
               </Badge>
             ))}
           </div>
-          <FavoriteButton productId={product.id} name={name} className="absolute top-4 right-4" />
+          <FavoriteButton
+            productId={product.id}
+            name={name}
+            price={product.price.effective}
+            className="absolute top-4 right-4"
+          />
         </div>
       </ViewTransition>
     </div>

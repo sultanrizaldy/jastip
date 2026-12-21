@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ProductGrid } from "@/components/catalog/product-grid";
 import { CategoryTile, ShopAllTile, StepCard } from "@/components/catalog/tiles";
+import { RecentlyViewedLazy } from "@/components/catalog/recently-viewed-lazy";
 import { Faq } from "@/components/home/faq";
 import { FollowAlong } from "@/components/home/follow-along";
 import { Hero } from "@/components/home/hero";
@@ -162,6 +163,7 @@ export default async function HomePage() {
         <FollowAlong social={settings.social} photos={fresh} />
       </Section>
 
+      <RecentlyViewedLazy />
       <Section id="faq">
         <SectionHead title="Good to know" italic="know" />
         <Faq channelUrl={settings.whatsapp.channel_url} />

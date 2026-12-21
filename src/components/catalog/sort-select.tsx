@@ -11,8 +11,14 @@ const LABELS = {
   price_desc: "Harga tertinggi",
 } as const;
 
-export function SortSelect({ filters }: { filters: CatalogFilters }) {
-  const { go } = useFilterNavigation("/katalog", filters);
+export function SortSelect({
+  filters,
+  basePath = "/katalog",
+}: {
+  filters: CatalogFilters;
+  basePath?: string;
+}) {
+  const { go } = useFilterNavigation(basePath, filters);
   return (
     <SelectField
       label="Urutkan"

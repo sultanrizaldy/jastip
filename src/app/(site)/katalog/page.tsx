@@ -75,6 +75,11 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
       label: brands.find((b) => b.slug === slug)?.name ?? slug,
       remove: { brand: filters.brand!.filter((s) => s !== slug) },
     });
+  for (const size of filters.size ?? [])
+    chips.push({
+      label: `Size ${size}`,
+      remove: { size: filters.size!.filter((s) => s !== size) },
+    });
   if (filters.min !== undefined || filters.max !== undefined)
     chips.push({
       label:

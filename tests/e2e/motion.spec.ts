@@ -48,7 +48,7 @@ test("toast fades out before it is removed", async ({ page }) => {
     .getByRole("button", { name: /^Save / })
     .first()
     .click();
-  const toast = page.getByText("Disimpan ke Saved");
+  const toast = page.getByText("Disimpan ke Tersimpan");
   await expect(toast).toBeVisible();
   const box = toast.locator("xpath=..");
   // The fade lasts 200 ms, so poll fast enough to see it.

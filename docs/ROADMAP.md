@@ -97,13 +97,13 @@ Kode epik: **E{fase}.{nomor}**. Ketergantungan ditulis di kolom terakhir. "Desai
 | E2.6 | Link kampanye `/go/{kode}`, UTM, baris "Source" di pesan WhatsApp | MARKETING, ANALYTICS | ✔ A8 | E2.1 |
 | E2.7 | Kartu share dengan `next/og` (story, feed, preview link) | MARKETING §3 | ✔ | E1.8 |
 | E2.8 | Promosi dan harga efektif, label otomatis, "Last call" | MARKETING §4 | ✔ A9 | E2.1 |
-| E2.9 | Koleksi sebagai kampanye, halaman brand, halaman koleksi | MARKETING §6 | ◐ admin ✔ A9, publik ✔ S2 (belum dibangun) | E2.1 |
+| E2.9 | Koleksi sebagai kampanye, halaman brand, halaman koleksi | MARKETING §6 | ◐ admin ✔ A9 (belum dibangun), publik ✔ S2 dibangun (koleksi berakhir 404, tidak ada banner "sudah berakhir") | E2.1 |
 | E2.10 | Search overlay (FTS + pg_trgm, saran, terpopuler) | PRD A7 | ✔ S1 disetujui, dibangun | E1.7 |
 | E2.11 | Status stok per produk dan varian, "Notify me" | PRD B6 | ✔ | E2.1 |
 | E2.12 | Penanda ring di editor foto dan render di publik | ADMIN §6, DESIGN | ✔ | E1.13 |
 | E2.13 | Pengaturan (WhatsApp, sosial, info toko), FAQ dan halaman statis | ADMIN §11 | ◐ S4 dan S5 disetujui (belum dibangun) | E2.1 |
 | E2.14 | Dashboard ringkas (klik per kanal, produk terpopuler) | ADMIN §5, ANALYTICS | ✔ A1 | E2.6 |
-| E2.15 | Filter ukuran terstruktur dan "terakhir dilihat" | PRD A11, A10 | ◐ S3 disetujui (belum dibangun) | E2.1 |
+| E2.15 | Filter ukuran terstruktur dan "terakhir dilihat" | PRD A11, A10 | ◐ S3 dibangun: filter ukuran, Tersimpan, terakhir dilihat; kartu "Ukuran ..." menunggu kolom ukuran di view | E2.1 |
 
 **Status build F2 (branch `claude/f2-marketing`):**
 

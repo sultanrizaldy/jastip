@@ -3,6 +3,7 @@ import { Wordmark } from "@/components/brand/wordmark";
 import { cn } from "@/lib/cn";
 import { NAV_ITEMS } from "@/lib/site-nav";
 import { MobileMenu } from "./mobile-menu";
+import { SavedLink } from "./saved-link";
 import { SearchHost, SearchIconButton, SearchPill } from "./search-pill";
 import { TitipanButton } from "./titipan-button";
 
@@ -37,6 +38,7 @@ export function Header() {
         <div className="flex items-center justify-end gap-3">
           <SearchPill className="hidden w-[260px] lg:flex" />
           <SearchIconButton className="lg:hidden" />
+          <SavedLink className="hidden min-[420px]:inline-grid" />
           <TitipanButton />
         </div>
       </div>

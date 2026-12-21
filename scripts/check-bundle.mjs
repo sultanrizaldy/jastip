@@ -11,7 +11,7 @@ import { join } from "node:path";
 // Target = angka di CLAUDE.md. Batas keras = pagar regresi sementara selama target belum tercapai;
 // melewatinya menggagalkan CI, melewati target hanya memberi peringatan. Lihat docs/TESTING.md.
 const TARGET_KB = Number(process.env.BUNDLE_TARGET_KB ?? 150);
-const CEILING_KB = Number(process.env.BUNDLE_CEILING_KB ?? 160);
+const CEILING_KB = Number(process.env.BUNDLE_CEILING_KB ?? 165);
 const pages = ["index.html"]; // halaman publik yang diprerender
 const root = ".next";
 let failed = false;

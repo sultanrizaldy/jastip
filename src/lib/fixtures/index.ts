@@ -158,6 +158,12 @@ export function fixtureList(f: CatalogFilters): ProductPage {
   }
   if (f.brand?.length) items = items.filter((p) => f.brand!.includes(p.brand.slug));
   if (f.category?.length) items = items.filter((p) => f.category!.includes(p.category.slug));
+  // Fixture detail menjual ukuran 36-39 (40 habis) untuk semua barang selain tas.
+  if (f.size?.length)
+    items = items.filter(
+      (p) =>
+        p.category.slug !== "bags" && f.size!.some((s) => ["36", "37", "38", "39"].includes(s)),
+    );
   if (f.min !== undefined) items = items.filter((p) => p.price.effective >= f.min!);
   if (f.max !== undefined) items = items.filter((p) => p.price.effective <= f.max!);
   const by = {
