@@ -57,6 +57,9 @@ export function HighlightRing({
     <Link
       href={href}
       onClick={markSeen}
+      data-track="banner_click"
+      data-track-module="highlight"
+      data-track-id={id}
       className="group relative flex w-[76px] flex-col items-center gap-2 md:w-[96px]"
     >
       <span

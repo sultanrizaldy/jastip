@@ -32,7 +32,13 @@ export function PromoBannerView({ banner }: { banner: PromoBanner }) {
           ) : null}
           {banner.ctaLabel && banner.ctaHref ? (
             <div className="mt-6">
-              <ButtonLink href={banner.ctaHref} variant={bg.dark ? "onDark" : "primary"}>
+              <ButtonLink
+                href={banner.ctaHref}
+                variant={bg.dark ? "onDark" : "primary"}
+                data-track="banner_click"
+                data-track-module="banner"
+                data-track-id={banner.id}
+              >
                 {banner.ctaLabel}
               </ButtonLink>
             </div>

@@ -70,11 +70,18 @@ function BioButton({ link, priority }: { link: BioLink; priority: boolean }) {
     STYLE[link.style].box,
   );
   return external ? (
-    <a href={link.href} target="_blank" rel="noopener noreferrer" className={cls}>
+    <a
+      href={link.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cls}
+      data-track="bio_click"
+      data-track-link-id={link.id}
+    >
       {inner}
     </a>
   ) : (
-    <Link href={link.href} className={cls}>
+    <Link href={link.href} className={cls} data-track="bio_click" data-track-link-id={link.id}>
       {inner}
     </Link>
   );

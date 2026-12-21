@@ -122,7 +122,15 @@ export function BuyBox({ product, waNumber }: { product: ProductDetail; waNumber
       >
         {soldOut ? (
           <div id="notify" className="scroll-mt-28">
-            <ButtonLink href={notifyUrl} external fullWidth size="lg">
+            <ButtonLink
+              href={notifyUrl}
+              external
+              fullWidth
+              size="lg"
+              data-track="wa_click"
+              data-track-kind="restock"
+              data-track-product={product.id}
+            >
               Notify me
             </ButtonLink>
             <p className="text-muted mt-2 text-center text-[12px]">
@@ -143,7 +151,16 @@ export function BuyBox({ product, waNumber }: { product: ProductDetail; waNumber
         )}
       </div>
       {!soldOut ? (
-        <ButtonLink href={askUrl} external variant="outline" fullWidth className="mt-3">
+        <ButtonLink
+          href={askUrl}
+          external
+          variant="outline"
+          fullWidth
+          className="mt-3"
+          data-track="wa_click"
+          data-track-kind="ask_admin"
+          data-track-product={product.id}
+        >
           Ask admin about this item
         </ButtonLink>
       ) : null}

@@ -100,6 +100,9 @@ export function AnnouncementBar({ items }: { items: Announcement[] }) {
         {current.linkHref && current.linkLabel ? (
           <Link
             href={current.linkHref}
+            data-track="banner_click"
+            data-track-module="announcement"
+            data-track-id={current.id}
             className="inline-flex min-h-11 shrink-0 items-center text-[11px] font-bold tracking-[0.1em] uppercase underline underline-offset-4"
           >
             {current.linkLabel}

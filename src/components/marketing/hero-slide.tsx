@@ -72,7 +72,14 @@ function Copy({ slide }: { slide: HeroSlide }) {
       ) : null}
       {slide.ctaLabel && slide.ctaHref ? (
         <div className="mt-8">
-          <ButtonLink href={slide.ctaHref} size="lg" variant={bg.dark ? "onDark" : "primary"}>
+          <ButtonLink
+            href={slide.ctaHref}
+            size="lg"
+            variant={bg.dark ? "onDark" : "primary"}
+            data-track="banner_click"
+            data-track-module="hero"
+            data-track-id={slide.id}
+          >
             {slide.ctaLabel}
           </ButtonLink>
         </div>

@@ -17,6 +17,8 @@ export function ShareRow({ title, path, slug }: { title: string; path: string; s
       </span>
       <a
         className={pill}
+        data-track="share"
+        data-track-target="wa"
         target="_blank"
         rel="noopener noreferrer"
         href={buildWaUrl("", `${title}`).replace("wa.me//", "wa.me/")}
@@ -34,6 +36,8 @@ export function ShareRow({ title, path, slug }: { title: string; path: string; s
       <button
         type="button"
         className={pill}
+        data-track="share"
+        data-track-target="copy"
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(url());
@@ -51,6 +55,8 @@ export function ShareRow({ title, path, slug }: { title: string; path: string; s
         <a
           key={f}
           className={pill}
+          data-track="share"
+          data-track-target={f === "story" ? "ig_story" : "feed"}
           href={`/api/og/product/${slug}?format=${f}`}
           download={`${slug}-${f}.png`}
         >
