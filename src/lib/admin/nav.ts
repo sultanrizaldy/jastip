@@ -17,6 +17,17 @@ export const ADMIN_NAV: AdminNavItem[] = [
     ],
   },
   {
+    label: "Marketing",
+    href: "/admin/marketing/announcement",
+    children: [
+      { label: "Announcement", href: "/admin/marketing/announcement" },
+      { label: "Hero", href: "/admin/marketing/hero" },
+      { label: "Banner", href: "/admin/marketing/banner" },
+      { label: "Highlight", href: "/admin/marketing/highlight" },
+      { label: "Tombol /bio", href: "/admin/marketing/bio" },
+    ],
+  },
+  {
     label: "Katalog",
     href: "/admin/katalog/brand",
     children: [
