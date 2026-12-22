@@ -10,6 +10,7 @@ import { getPricePromotions } from "@/lib/queries/promotions";
 import { promotionInputSchema, type PromotionInput } from "@/lib/schemas/promotion";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { fail, type ActionResult } from "./result";
+import { done } from "./done";
 
 const SAMPLE_MODE = "Mode contoh: perubahan tidak disimpan. Hubungkan Supabase untuk menyimpan.";
 
@@ -63,7 +64,7 @@ export async function savePromotion(id: string | null, input: unknown): Promise<
     : await db.from("promotions").insert({ ...row, created_by: session.userId });
   if (error) return fail(dbMessage(error));
   bust();
-  return { ok: true };
+  return done();
 }
 
 export async function togglePromotion(id: string, isActive: boolean): Promise<ActionResult> {
@@ -77,7 +78,7 @@ export async function togglePromotion(id: string, isActive: boolean): Promise<Ac
     .eq("id", id);
   if (error) return fail(dbMessage(error));
   bust();
-  return { ok: true };
+  return done();
 }
 
 export async function deletePromotion(id: string): Promise<ActionResult> {
@@ -86,7 +87,7 @@ export async function deletePromotion(id: string): Promise<ActionResult> {
   const { error } = await (await createServerSupabase()).from("promotions").delete().eq("id", id);
   if (error) return fail(dbMessage(error));
   bust();
-  return { ok: true };
+  return done();
 }
 
 /** Pratinjau dampak (ADMIN 8): berapa barang terdampak, contoh harga, dan promosi lain yang bertabrakan. */

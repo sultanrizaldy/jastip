@@ -16,6 +16,7 @@ import { fixturesEnabled } from "@/lib/fixtures";
 import { TAGS } from "@/lib/queries/cache";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { fail, type ActionResult } from "./result";
+import { done } from "./done";
 
 const SAMPLE_MODE = "Mode contoh: perubahan tidak disimpan. Hubungkan Supabase untuk menyimpan.";
 
@@ -92,7 +93,7 @@ export async function saveModule(
     : await db.from(MODULE_TABLES[kind]).insert(row);
   if (error) return fail(dbMessage(error));
   bust();
-  return { ok: true };
+  return done();
 }
 
 /** Menayangkan atau menghentikan satu modul dengan satu ketukan. */
@@ -116,7 +117,7 @@ export async function toggleModule(
     .eq("id", id);
   if (error) return fail(dbMessage(error));
   bust();
-  return { ok: true };
+  return done();
 }
 
 /** Menukar urutan dengan tetangganya. Urutan disimpan sebagai angka berurutan. */
@@ -138,14 +139,14 @@ export async function moveModule(
   const ids = (data ?? []).map((r) => r.id as string);
   const i = ids.indexOf(id);
   const j = direction === "up" ? i - 1 : i + 1;
-  if (i < 0 || j < 0 || j >= ids.length) return { ok: true };
+  if (i < 0 || j < 0 || j >= ids.length) return done();
   [ids[i], ids[j]] = [ids[j]!, ids[i]!];
   const results = await Promise.all(
     ids.map((x, n) => db.from(MODULE_TABLES[kind]).update({ sort_order: n }).eq("id", x)),
   );
   if (results.some((r) => r.error)) return fail(dbMessage(results.find((r) => r.error)!.error!));
   bust();
-  return { ok: true };
+  return done();
 }
 
 export async function deleteModule(kind: string, id: string): Promise<ActionResult> {
@@ -160,5 +161,5 @@ export async function deleteModule(kind: string, id: string): Promise<ActionResu
     .eq("id", id);
   if (error) return fail(dbMessage(error));
   bust();
-  return { ok: true };
+  return done();
 }

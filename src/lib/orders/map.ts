@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Address } from "../schemas/order";
+import type { InboxOrder } from "./inbox";
 import { FULFILLMENTS, ITEM_STATES, ORDER_STATUSES, PAYMENT_STATES } from "./status";
 import { orderDue, type AdminOrder, type BuyerOrder, type OrderItemView } from "./types";
 
@@ -215,5 +216,47 @@ export function toBuyerOrder(o: AdminOrder): BuyerOrder {
     due: o.due,
     paid: o.paid,
     cancelReason: o.cancelReason,
+  };
+}
+
+/**
+ * Kolom yang dibaca daftar inbox, dan hanya itu. `order_items(qty)` dan `payments(state)` ikut sebagai
+ * kolom tunggal; tidak ada riwayat, foto, atau alamat.
+ */
+export const INBOX_SELECT =
+  "id,number,status,payment_state,submitted_at,subtotal_estimated,discount_total,total_confirmed," +
+  "customers(name,whatsapp),batches(name),order_items(qty),payments(state)";
+
+export const inboxRow = z.object({
+  id: z.uuid(),
+  number: z.string(),
+  status: z.enum(ORDER_STATUSES),
+  payment_state: z.enum(PAYMENT_STATES),
+  submitted_at: z.string(),
+  subtotal_estimated: z.number().int(),
+  discount_total: z.number().int(),
+  total_confirmed: z.number().int().nullable(),
+  customers: one(z.object({ name: z.string(), whatsapp: z.string() })),
+  batches: one(z.object({ name: z.string() })),
+  order_items: z.array(z.object({ qty: z.number().int() })),
+  payments: z.array(z.object({ state: z.string() })),
+});
+
+export function toInboxRow(r: z.infer<typeof inboxRow>): InboxOrder {
+  return {
+    id: r.id,
+    number: r.number,
+    status: r.status,
+    paymentState: r.payment_state,
+    batchName: r.batches?.name ?? null,
+    submittedAt: r.submitted_at,
+    due: orderDue({
+      totalConfirmed: r.total_confirmed,
+      subtotal: r.subtotal_estimated,
+      discount: r.discount_total,
+    }),
+    itemCount: r.order_items.reduce((s, i) => s + i.qty, 0),
+    payments: r.payments,
+    customer: { name: r.customers?.name ?? "", whatsapp: r.customers?.whatsapp ?? "" },
   };
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
@@ -48,7 +47,6 @@ export function TaxonomyManager({
   rows: TaxonomyRow[];
   parents: { id: string; name: string }[];
 }) {
-  const router = useRouter();
   const label = TAXONOMY_LABELS[kind];
   const [editing, setEditing] = useState<string | "new" | null>(null);
   const [draft, setDraft] = useState<Draft>(blank);
@@ -98,7 +96,6 @@ export function TaxonomyManager({
     if (!res.ok) return setError({ field: res.field, message: res.error });
     toast("Tersimpan");
     setEditing(null);
-    router.refresh();
   }
 
   async function remove(row: TaxonomyRow) {
@@ -107,7 +104,6 @@ export function TaxonomyManager({
     if (!res) return toast("Belum bisa menghubungi server.");
     if (!res.ok) return toast(res.error);
     toast("Terhapus");
-    router.refresh();
   }
 
   return (

@@ -9,6 +9,7 @@ import { TAGS } from "@/lib/queries/cache";
 import { PRODUCT_STATUSES } from "@/lib/schemas/product";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { fail, type ActionResult } from "./result";
+import { done, doneWith } from "./done";
 
 const MAX_IDS = 500;
 const ids = z.array(z.uuid()).min(1).max(MAX_IDS);
@@ -75,7 +76,7 @@ export async function applyBulk(
     }
   }
   revalidateTag(TAGS.products, "max");
-  return { ok: true, data: { changed: current.length, undo } };
+  return doneWith({ changed: current.length, undo });
 }
 
 const undoSchema = z.object({
@@ -111,5 +112,5 @@ export async function undoBulk(input: unknown): Promise<ActionResult> {
     if (error) return fail("Sebagian perubahan belum bisa dibatalkan.");
   }
   revalidateTag(TAGS.products, "max");
-  return { ok: true };
+  return done();
 }

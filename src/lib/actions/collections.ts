@@ -7,6 +7,7 @@ import { TAGS } from "@/lib/queries/cache";
 import { collectionInputSchema, collectionRule } from "@/lib/schemas/collection";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { fail, type ActionResult } from "./result";
+import { done } from "./done";
 
 const SAMPLE_MODE = "Mode contoh: perubahan tidak disimpan. Hubungkan Supabase untuk menyimpan.";
 
@@ -66,7 +67,7 @@ export async function saveCollection(id: string | null, input: unknown): Promise
     if (ins.error) return fail(dbMessage(ins.error));
   }
   bust();
-  return { ok: true };
+  return done();
 }
 
 export async function toggleCollection(id: string, isActive: boolean): Promise<ActionResult> {
@@ -80,7 +81,7 @@ export async function toggleCollection(id: string, isActive: boolean): Promise<A
     .eq("id", id);
   if (error) return fail(dbMessage(error));
   bust();
-  return { ok: true };
+  return done();
 }
 
 export async function deleteCollection(id: string): Promise<ActionResult> {
@@ -89,5 +90,5 @@ export async function deleteCollection(id: string): Promise<ActionResult> {
   const { error } = await (await createServerSupabase()).from("collections").delete().eq("id", id);
   if (error) return fail(dbMessage(error));
   bust();
-  return { ok: true };
+  return done();
 }

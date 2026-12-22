@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
@@ -132,7 +131,6 @@ export function CollectionsManager({
   categories: Option[];
   products: Option[];
 }) {
-  const router = useRouter();
   const [editing, setEditing] = useState<string | "new" | null>(null);
   const [draft, setDraft] = useState<Draft>(blank);
   const [slugTouched, setSlugTouched] = useState(false);
@@ -181,7 +179,6 @@ export function CollectionsManager({
     if (!res.ok) return setError({ field: res.field, message: res.error });
     toast("Tersimpan");
     setEditing(null);
-    router.refresh();
   }
 
   async function toggle(r: AdminCollection) {
@@ -189,7 +186,6 @@ export function CollectionsManager({
     if (!res) return toast("Belum bisa menghubungi server.");
     if (!res.ok) return toast(res.error);
     toast(r.isActive ? "Dihentikan" : "Ditayangkan");
-    router.refresh();
   }
 
   async function remove(r: AdminCollection) {
@@ -198,7 +194,6 @@ export function CollectionsManager({
     if (!res) return toast("Belum bisa menghubungi server.");
     if (!res.ok) return toast(res.error);
     toast("Terhapus");
-    router.refresh();
   }
 
   return (

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
@@ -39,7 +38,6 @@ const blank: Draft = {
  * "Sudah ditinjau". Teks hukum ditulis pemilik bersama penasihat hukum, bukan oleh sistem.
  */
 export function PagesManager({ rows, isOwner }: { rows: AdminPage[]; isOwner: boolean }) {
-  const router = useRouter();
   const [editing, setEditing] = useState<string | "new" | null>(null);
   const [draft, setDraft] = useState<Draft>(blank);
   const [error, setError] = useState<{ field?: string; message: string } | null>(null);
@@ -77,7 +75,6 @@ export function PagesManager({ rows, isOwner }: { rows: AdminPage[]; isOwner: bo
     if (!res.ok) return setError({ field: res.field, message: res.error });
     toast("Tersimpan");
     setEditing(null);
-    router.refresh();
   }
 
   async function remove(r: AdminPage) {
@@ -86,7 +83,6 @@ export function PagesManager({ rows, isOwner }: { rows: AdminPage[]; isOwner: bo
     if (!res) return toast("Belum bisa menghubungi server.");
     if (!res.ok) return toast(res.error);
     toast("Terhapus");
-    router.refresh();
   }
 
   return (

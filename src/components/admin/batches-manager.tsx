@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
@@ -48,7 +47,6 @@ const FILTERS: { key: "all" | BatchStatus; label: string }[] = [
 
 /** Daftar dan editor batch (O4.1–O4.3). Satu batch terbuka pada satu waktu; database yang menjaganya. */
 export function BatchesManager({ rows }: { rows: AdminBatch[] }) {
-  const router = useRouter();
   const [filter, setFilter] = useState<"all" | BatchStatus>("all");
   const [editing, setEditing] = useState<string | "new" | null>(null);
   const [draft, setDraft] = useState<Draft>(blank);
@@ -93,7 +91,6 @@ export function BatchesManager({ rows }: { rows: AdminBatch[] }) {
     if (!res.ok) return setError({ field: res.field, message: res.error });
     toast("Batch tersimpan");
     setEditing(null);
-    router.refresh();
   }
 
   async function runAction(fn: () => Promise<{ ok: boolean; error?: string }>, done: string) {
@@ -104,7 +101,6 @@ export function BatchesManager({ rows }: { rows: AdminBatch[] }) {
     if (!res.ok) return toast(res.error ?? "Belum tersimpan.");
     toast(done);
     setClosing(null);
-    router.refresh();
   }
 
   return (

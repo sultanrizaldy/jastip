@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
@@ -85,7 +84,6 @@ export function PromotionsManager({
   rows: AdminPromotion[];
   options: ScopeOptions;
 }) {
-  const router = useRouter();
   const [editing, setEditing] = useState<string | "new" | null>(null);
   const [draft, setDraft] = useState<Draft>(blank);
   const [error, setError] = useState<{ field?: string; message: string } | null>(null);
@@ -143,7 +141,6 @@ export function PromotionsManager({
     if (!res.ok) return setError({ field: res.field, message: res.error });
     toast("Tersimpan");
     setEditing(null);
-    router.refresh();
   }
 
   async function toggle(r: AdminPromotion) {
@@ -151,7 +148,6 @@ export function PromotionsManager({
     if (!res) return toast("Belum bisa menghubungi server.");
     if (!res.ok) return toast(res.error);
     toast(r.isActive ? "Dinonaktifkan" : "Diaktifkan");
-    router.refresh();
   }
 
   async function remove(r: AdminPromotion) {
@@ -160,7 +156,6 @@ export function PromotionsManager({
     if (!res) return toast("Belum bisa menghubungi server.");
     if (!res.ok) return toast(res.error);
     toast("Terhapus");
-    router.refresh();
   }
 
   const items = draft.scope === "all" ? [] : options[draft.scope];

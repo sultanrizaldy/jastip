@@ -5,6 +5,7 @@ import { fixturesEnabled } from "@/lib/fixtures";
 import { randomCode, utmLinkInputSchema } from "@/lib/schemas/utm-link";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { fail, type ActionResult } from "./result";
+import { done } from "./done";
 
 const SAMPLE_MODE = "Mode contoh: perubahan tidak disimpan. Hubungkan Supabase untuk menyimpan.";
 
@@ -35,7 +36,7 @@ export async function createUtmLink(input: unknown): Promise<ActionResult> {
       utm_content: v.utmContent,
       created_by: session.userId,
     });
-    if (!error) return { ok: true };
+    if (!error) return done();
     if (error.code !== "23505") return fail(dbMessage(error));
     if (v.shortCode) return fail(dbMessage(error), "shortCode");
   }
@@ -47,5 +48,5 @@ export async function deleteUtmLink(id: string): Promise<ActionResult> {
   if (fixturesEnabled()) return fail(SAMPLE_MODE);
   const { error } = await (await createServerSupabase()).from("utm_links").delete().eq("id", id);
   if (error) return fail(dbMessage(error));
-  return { ok: true };
+  return done();
 }

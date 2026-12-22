@@ -15,6 +15,7 @@ import { getStorage } from "@/lib/storage";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { fail, type ActionResult } from "./result";
+import { done } from "./done";
 
 const SAMPLE_MODE = "Mode contoh: perubahan tidak disimpan. Hubungkan Supabase untuk menyimpan.";
 
@@ -58,7 +59,7 @@ export async function saveBatch(id: string | null, input: unknown): Promise<Acti
       error.code === "23505" ? "status" : undefined,
     );
   bustBatches();
-  return { ok: true };
+  return done();
 }
 
 /** Menutup batch: Titipan baru tidak masuk lagi, pesanan yang sudah masuk tetap diproses. */
@@ -74,7 +75,7 @@ export async function closeBatch(id: string): Promise<ActionResult> {
     .eq("status", "open");
   if (error) return fail(dbMessage(error));
   bustBatches();
-  return { ok: true };
+  return done();
 }
 
 export async function openBatch(id: string): Promise<ActionResult> {
@@ -94,7 +95,7 @@ export async function openBatch(id: string): Promise<ActionResult> {
         : dbMessage(error),
     );
   bustBatches();
-  return { ok: true };
+  return done();
 }
 
 /**
@@ -159,7 +160,7 @@ export async function savePromoCode(id: string | null, input: unknown): Promise<
     );
   }
   revalidatePath("/admin/pesanan/kode");
-  return { ok: true };
+  return done();
 }
 
 export async function togglePromoCode(id: string, isActive: boolean): Promise<ActionResult> {
@@ -173,7 +174,7 @@ export async function togglePromoCode(id: string, isActive: boolean): Promise<Ac
     .eq("id", id);
   if (error) return fail(dbMessage(error));
   revalidatePath("/admin/pesanan/kode");
-  return { ok: true };
+  return done();
 }
 
 /**
@@ -212,7 +213,7 @@ export async function anonymizeCustomer(customerId: string): Promise<ActionResul
         : "Belum bisa menganonimkan. Coba lagi.",
     );
   revalidatePath("/admin/pelanggan");
-  return { ok: true };
+  return done();
 }
 
 /**
@@ -244,5 +245,5 @@ export async function savePaymentSettings(input: unknown): Promise<ActionResult>
   });
   if (error) return fail(dbMessage(error));
   revalidatePath("/admin/pengaturan/pembayaran");
-  return { ok: true };
+  return done();
 }

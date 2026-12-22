@@ -36,6 +36,12 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  experimental: {
+    // Berpindah halaman dan tombol Kembali memakai hasil render 30 detik terakhir, jadi tidak menunggu server
+    // lagi. Aksi admin yang berhasil memanggil `refresh()` (lihat src/lib/actions/done.ts), yang membuang
+    // salinan ini, jadi daftar tidak pernah tertinggal setelah kamu menyimpan sesuatu.
+    staleTimes: { dynamic: 30, static: 180 },
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [

@@ -1,4 +1,42 @@
+import type { OrderStatus, PaymentState } from "./status";
 import type { AdminOrder } from "./types";
+
+/**
+ * Baris ringan untuk daftar inbox. Daftar tidak butuh barang, foto, riwayat, atau alamat: semua itu hanya
+ * dibuka di halaman pesanan. Mengambil seluruhnya untuk 300 pesanan dulu membuat inbox lambat dibuka.
+ */
+export interface InboxOrder {
+  id: string;
+  number: string;
+  status: OrderStatus;
+  paymentState: PaymentState;
+  batchName: string | null;
+  submittedAt: string;
+  due: number;
+  itemCount: number;
+  /** Hanya status tiap pembayaran, cukup untuk tahu ada bukti yang menunggu dicek. */
+  payments: { state: string }[];
+  customer: { name: string; whatsapp: string };
+}
+
+export function toInboxOrder(o: AdminOrder): InboxOrder {
+  return {
+    id: o.id,
+    number: o.number,
+    status: o.status,
+    paymentState: o.paymentState,
+    batchName: o.batchName,
+    submittedAt: o.submittedAt,
+    due: o.due,
+    itemCount: o.items.reduce((s, i) => s + i.qty, 0),
+    payments: o.payments.map((p) => ({ state: p.state })),
+    customer: { name: o.customer.name, whatsapp: o.customer.whatsapp },
+  };
+}
+
+/** Bukti bayar yang sudah dikirim pembeli tapi belum dicek admin. */
+export const hasProofToCheck = (o: Pick<InboxOrder, "payments">): boolean =>
+  o.payments.some((p) => p.state === "submitted");
 
 /** Tab inbox pesanan (ADMIN 10). Satu pesanan masuk tepat ke satu tab; tab "verifikasi" diutamakan. */
 export const ORDER_TABS = [
@@ -15,7 +53,10 @@ export type OrderTab = (typeof ORDER_TABS)[number]["key"];
 export const isOrderTab = (v: string | undefined): v is OrderTab =>
   ORDER_TABS.some((t) => t.key === v);
 
-export function tabOf(o: Pick<AdminOrder, "status" | "payments">): OrderTab {
+export function tabOf(o: {
+  status: OrderStatus;
+  payments: readonly { state: string }[];
+}): OrderTab {
   if (
     (o.status === "awaiting_payment" || o.status === "paid") &&
     o.payments.some((p) => p.state === "submitted")
@@ -43,14 +84,16 @@ export function tabOf(o: Pick<AdminOrder, "status" | "payments">): OrderTab {
   }
 }
 
-export function countByTab(orders: readonly AdminOrder[]): Record<OrderTab, number> {
+export function countByTab(
+  orders: readonly Parameters<typeof tabOf>[0][],
+): Record<OrderTab, number> {
   const out = Object.fromEntries(ORDER_TABS.map((t) => [t.key, 0])) as Record<OrderTab, number>;
   for (const o of orders) out[tabOf(o)] += 1;
   return out;
 }
 
 /** Cari berdasarkan nomor, nama, atau nomor WhatsApp (angka saja, 0 atau 62 di depan sama saja). */
-export function matchesQuery(o: AdminOrder, q: string): boolean {
+export function matchesQuery(o: Pick<InboxOrder, "number" | "customer">, q: string): boolean {
   const needle = q.trim().toLowerCase();
   if (!needle) return true;
   if (o.number.toLowerCase().includes(needle)) return true;

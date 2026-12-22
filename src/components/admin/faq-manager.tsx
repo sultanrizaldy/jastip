@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
@@ -23,7 +22,6 @@ const blank: Draft = { question: "", answer: "", group: "order", sortOrder: "0",
 
 /** Editor FAQ (S5.2). Jawaban boleh memakai **tebal**, *miring*, dan [tautan](/katalog). */
 export function FaqManager({ rows }: { rows: AdminFaq[] }) {
-  const router = useRouter();
   const [editing, setEditing] = useState<string | "new" | null>(null);
   const [draft, setDraft] = useState<Draft>(blank);
   const [error, setError] = useState<{ field?: string; message: string } | null>(null);
@@ -57,7 +55,6 @@ export function FaqManager({ rows }: { rows: AdminFaq[] }) {
     if (!res.ok) return setError({ field: res.field, message: res.error });
     toast("Tersimpan");
     setEditing(null);
-    router.refresh();
   }
 
   async function remove(r: AdminFaq) {
@@ -66,7 +63,6 @@ export function FaqManager({ rows }: { rows: AdminFaq[] }) {
     if (!res) return toast("Belum bisa menghubungi server.");
     if (!res.ok) return toast(res.error);
     toast("Terhapus");
-    router.refresh();
   }
 
   return (

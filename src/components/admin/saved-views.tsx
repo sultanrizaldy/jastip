@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
@@ -20,7 +19,6 @@ export function SavedViews({
   /** Query string filter aktif; dipakai untuk menandai chip yang sedang dibuka. */
   currentQuery: string;
 }) {
-  const router = useRouter();
   const [naming, setNaming] = useState(false);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -36,7 +34,6 @@ export function SavedViews({
     toast("Tampilan tersimpan");
     setNaming(false);
     setName("");
-    router.refresh();
   }
 
   async function remove(v: SavedView) {
@@ -44,7 +41,6 @@ export function SavedViews({
     if (!res) return toast("Belum bisa menghubungi server.");
     if (!res.ok) return toast(res.error);
     toast(`Tampilan “${v.name}” dihapus`);
-    router.refresh();
   }
 
   if (views.length === 0 && !hasFilter) return null;

@@ -402,6 +402,8 @@ Aplikasi publik **hanya** membaca view ini, tidak langsung dari `products`.
 | `active_promotions(at timestamptz)` | Daftar promosi aktif pada waktu tertentu |
 | ~~`estimate_cart(items jsonb, code text)`~~ | **Diganti** oleh `estimateOrder` di `src/lib/orders/estimate.ts` (TypeScript, dipakai server). Satu sumber kebenaran dengan `lib/pricing.ts` dan tanpa menduplikasi aturan harga di SQL |
 | `anonymize_customer(uuid)` | Mengganti nama, nomor, catatan, dan alamat pelanggan dengan penanda, mengosongkan catatan pesanan dan log pesan. Pesanan dan angka tetap. Hanya `service_role`; action menghapus bukti bayar dari storage lebih dulu (migrasi 0206) |
+| `admin_module_clicks(p_days int default 30)` | Klik `banner_click` dan `bio_click` per modul dan id selama `p_days` hari (1 sampai 366), 12 teratas. `security invoker`: RLS `events` tetap menentukan siapa yang melihat data. Hanya `authenticated` (migrasi 0207) |
+| `admin_catalog_health()` | Jumlah produk tayang, draf, habis, dan **produk** tanpa foto, dalam satu panggilan. `security invoker`, hanya `authenticated` (migrasi 0207) |
 | `claim_promo_code(uuid)` / `release_promo_code(uuid)` | Menambah atau mengembalikan satu pemakaian kode promo secara atomik. Hanya `service_role`. Mengembalikan false bila kode habis, nonaktif, atau di luar jadwal (migrasi 0205) |
 | `next_order_number()` | Nomor `JP-YYMMDD-NNN`, urut per hari, aman dari balapan (advisory lock) |
 | `refresh_daily_stats(day date)` | Mengisi `daily_stats` dari `events` |
@@ -525,3 +527,7 @@ Lihat [MIGRATION.md](./MIGRATION.md) untuk pemetaan kolom, aturan pembersihan, d
 | Pembeli mengisi alamat? | Kolom `orders.address` dan validasi | Hanya bila pengiriman |
 | Promo fee otomatis di Titipan? | `estimate_cart` | Otomatis, final dikonfirmasi admin |
 | Peran tambahan? | Enum `admin_role` | `owner`, `editor`, `cashier` |
+
+### Migrasi 0207: kinerja admin
+
+Tanpa perubahan perilaku. Kebijakan RLS yang memanggil `is_admin()`, `admin_role_is(...)` atau `auth.uid()` ditulis ulang ke bentuk `(select ...)` agar dihitung sekali per pernyataan. Indeks baru: `orders(submitted_at desc)`, `products(updated_at desc)`, `order_items(product_id)`, `notification_log(order_id, sent_at desc)`, `events(type, occurred_at desc)`. Dua fungsi agregasi untuk dasbor (lihat tabel fungsi).
