@@ -7,6 +7,7 @@ import { TAGS } from "@/lib/queries/cache";
 import { faqInputSchema, pageInputSchema, settingsInputSchema } from "@/lib/schemas/content";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { fail, type ActionResult } from "./result";
+import { done } from "./done";
 
 const SAMPLE_MODE = "Mode contoh: perubahan tidak disimpan. Hubungkan Supabase untuk menyimpan.";
 
@@ -43,7 +44,7 @@ export async function saveSettings(input: unknown): Promise<ActionResult> {
   const { error } = await (await createServerSupabase()).from("settings").upsert(rows);
   if (error) return fail(dbMessage(error));
   bust();
-  return { ok: true };
+  return done();
 }
 
 export async function saveFaq(id: string | null, input: unknown): Promise<ActionResult> {
@@ -64,7 +65,7 @@ export async function saveFaq(id: string | null, input: unknown): Promise<Action
     : await db.from("faqs").insert(row);
   if (error) return fail(dbMessage(error));
   bust();
-  return { ok: true };
+  return done();
 }
 
 export async function deleteFaq(id: string): Promise<ActionResult> {
@@ -73,7 +74,7 @@ export async function deleteFaq(id: string): Promise<ActionResult> {
   const { error } = await (await createServerSupabase()).from("faqs").delete().eq("id", id);
   if (error) return fail(dbMessage(error));
   bust();
-  return { ok: true };
+  return done();
 }
 
 /**
@@ -103,7 +104,7 @@ export async function savePage(id: string | null, input: unknown): Promise<Actio
     : await db.from("static_pages").insert(row);
   if (error) return fail(dbMessage(error));
   bust();
-  return { ok: true };
+  return done();
 }
 
 export async function deletePage(id: string): Promise<ActionResult> {
@@ -112,5 +113,5 @@ export async function deletePage(id: string): Promise<ActionResult> {
   const { error } = await (await createServerSupabase()).from("static_pages").delete().eq("id", id);
   if (error) return fail(dbMessage(error));
   bust();
-  return { ok: true };
+  return done();
 }

@@ -17,6 +17,7 @@ import {
 import { getStorage } from "@/lib/storage";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { fail, type ActionResult } from "./result";
+import { done } from "./done";
 
 const SAMPLE_MODE = "Mode contoh: perubahan tidak disimpan. Hubungkan Supabase untuk menyimpan.";
 /** Pemilik dan kasir mengubah pesanan; editor hanya membaca (DATA_MODEL 9). */
@@ -71,7 +72,7 @@ export async function moveOrder(orderId: string, input: unknown): Promise<Action
     .eq("id", orderId);
   if (error) return fail(dbMessage(error));
   refresh(orderId);
-  return { ok: true };
+  return done();
 }
 
 /** Konfirmasi satu barang, lalu hitung ulang total terkonfirmasi dari semua barang pesanan itu. */
@@ -129,7 +130,7 @@ export async function setItemState(itemId: string, input: unknown): Promise<Acti
     .eq("id", row.order_id);
   if (totalErr) return fail(dbMessage(totalErr));
   refresh(row.order_id);
-  return { ok: true };
+  return done();
 }
 
 /** Catat pembayaran, refund, atau kredit yang diterima langsung oleh pemilik. Langsung terverifikasi. */
@@ -152,7 +153,7 @@ export async function recordPayment(orderId: string, input: unknown): Promise<Ac
   });
   if (error) return fail(dbMessage(error));
   refresh(orderId);
-  return { ok: true };
+  return done();
 }
 
 export async function reviewPayment(paymentId: string, input: unknown): Promise<ActionResult> {
@@ -181,7 +182,7 @@ export async function reviewPayment(paymentId: string, input: unknown): Promise<
     .eq("id", paymentId);
   if (error) return fail(dbMessage(error));
   refresh(row.order_id);
-  return { ok: true };
+  return done();
 }
 
 export async function saveAdminNote(orderId: string, input: unknown): Promise<ActionResult> {
@@ -197,7 +198,7 @@ export async function saveAdminNote(orderId: string, input: unknown): Promise<Ac
     .eq("id", orderId);
   if (error) return fail(dbMessage(error));
   refresh(orderId);
-  return { ok: true };
+  return done();
 }
 
 /** Catat bahwa admin membuka WhatsApp dengan templat tertentu. Tidak mengirim apa pun sendiri. */
@@ -205,7 +206,7 @@ export async function logWhatsAppMessage(orderId: string, input: unknown): Promi
   const session = await requireAdmin([...STAFF]);
   const p = logMessageSchema.safeParse(input);
   if (!p.success) return fail(p.error.issues[0]!.message, String(p.error.issues[0]!.path[0]));
-  if (fixturesEnabled()) return { ok: true };
+  if (fixturesEnabled()) return done();
   const db = await createServerSupabase();
   const { data: o } = await db
     .from("orders")
@@ -231,7 +232,7 @@ export async function logWhatsAppMessage(orderId: string, input: unknown): Promi
     note: p.data.template,
   });
   refresh(orderId);
-  return { ok: true };
+  return done();
 }
 
 /** URL bukti bayar berlaku 5 menit. Hanya pemilik dan kasir; bucket tidak punya policy untuk anon atau admin biasa. */

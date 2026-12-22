@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button, buttonClasses } from "@/components/ui/button";
@@ -38,7 +37,6 @@ export function UtmLinksManager({
   rows: AdminUtmLink[];
   destinations: { value: string; label: string }[];
 }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Draft>(blank);
   const [error, setError] = useState<{ field?: string; message: string } | null>(null);
@@ -56,7 +54,6 @@ export function UtmLinksManager({
     if (!res.ok) return setError({ field: res.field, message: res.error });
     toast("Tautan dibuat");
     setOpen(false);
-    router.refresh();
   }
 
   async function copy(code: string) {
@@ -80,7 +77,6 @@ export function UtmLinksManager({
     if (!res) return toast("Belum bisa menghubungi server.");
     if (!res.ok) return toast(res.error);
     toast("Terhapus");
-    router.refresh();
   }
 
   const newButton = (

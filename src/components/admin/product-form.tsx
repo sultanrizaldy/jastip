@@ -158,7 +158,6 @@ export function ProductForm({
       setId(res.data.id);
       router.replace(`/admin/produk/${res.data.id}`);
     } else {
-      router.refresh();
     }
   }
 

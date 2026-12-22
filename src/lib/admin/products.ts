@@ -147,24 +147,22 @@ export async function getCatalogHealth(): Promise<CatalogHealth> {
       noPhoto: rows.filter((r) => r.imageCount === 0).length,
     };
   }
+  // Satu perjalanan ke basis data (dulu lima hitungan). `no_photo` menghitung produk, bukan baris foto.
   const db = await createServerSupabase();
-  const count = async (status?: ProductStatus) => {
-    let q = db.from("products").select("id", { count: "exact", head: true });
-    if (status) q = q.eq("status", status);
-    const { count: n, error } = await q;
-    if (error) throw error;
-    return n ?? 0;
+  const { data, error } = await db.rpc("admin_catalog_health").single();
+  if (error) throw error;
+  const h = data as {
+    live: number | string;
+    draft: number | string;
+    sold_out: number | string;
+    no_photo: number | string;
   };
-  const [live, draft, soldOut] = await Promise.all([
-    count("available"),
-    count("draft"),
-    count("sold_out"),
-  ]);
-  const { count: withPhoto } = await db
-    .from("product_images")
-    .select("product_id", { count: "exact", head: true });
-  const all = await count();
-  return { live, draft, soldOut, noPhoto: Math.max(0, all - (withPhoto ?? 0)) };
+  return {
+    live: Number(h.live),
+    draft: Number(h.draft),
+    soldOut: Number(h.sold_out),
+    noPhoto: Number(h.no_photo),
+  };
 }
 
 export interface AdminProductDetail {

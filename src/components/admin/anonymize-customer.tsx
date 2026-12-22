@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/sheet";
@@ -8,7 +7,6 @@ import { toast } from "@/components/ui/toast";
 import { anonymizeCustomer } from "@/lib/actions/admin-f3";
 
 export function AnonymizeCustomer({ id, disabled }: { id: string; disabled: boolean }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   return (
@@ -30,7 +28,6 @@ export function AnonymizeCustomer({ id, disabled }: { id: string; disabled: bool
           if (!res) return toast("Belum bisa menghubungi server.");
           if (!res.ok) return toast(res.error);
           toast("Pelanggan dianonimkan");
-          router.refresh();
         }}
       />
     </>

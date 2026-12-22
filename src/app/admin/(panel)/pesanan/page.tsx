@@ -6,7 +6,14 @@ import { EmptyState } from "@/components/states/empty-state";
 import { requireAdmin } from "@/lib/admin/session";
 import { cn } from "@/lib/cn";
 import { formatRupiah } from "@/lib/format";
-import { countByTab, isOrderTab, matchesQuery, ORDER_TABS, tabOf } from "@/lib/orders/inbox";
+import {
+  countByTab,
+  hasProofToCheck,
+  isOrderTab,
+  matchesQuery,
+  ORDER_TABS,
+  tabOf,
+} from "@/lib/orders/inbox";
 import { formatWhen } from "@/lib/orders/format-date";
 import { listAdminOrders } from "@/lib/queries/admin-orders";
 
@@ -103,7 +110,7 @@ export default async function AdminOrdersPage({
                     {o.customer.name}
                     <span className="text-muted">
                       {" "}
-                      · {o.items.reduce((s, i) => s + i.qty, 0)} barang
+                      · {o.itemCount} barang
                       {o.batchName ? ` · ${o.batchName}` : ""}
                     </span>
                   </p>
@@ -111,7 +118,7 @@ export default async function AdminOrdersPage({
                 <div className="flex flex-wrap items-center gap-2">
                   <OrderStatusChip status={o.status} />
                   <PaymentStateChip state={o.paymentState} />
-                  {o.payments.some((p) => p.state === "submitted") ? (
+                  {hasProofToCheck(o) ? (
                     <span className="text-rasp text-[12px] font-bold">Bukti menunggu dicek</span>
                   ) : null}
                 </div>

@@ -7,6 +7,7 @@ import { fixturesEnabled } from "@/lib/fixtures";
 import { adminFiltersSchema } from "@/lib/schemas/admin-filters";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { fail, type ActionResult } from "./result";
+import { done } from "./done";
 
 const MAX_VIEWS = 12;
 const nameSchema = z
@@ -39,7 +40,7 @@ export async function saveView(name: unknown, filters: unknown): Promise<ActionR
     .insert({ scope: "products", name: n.data, filters: f.data, sort_order: count ?? 0 });
   if (error) return fail("Belum bisa menyimpan. Coba lagi sebentar.");
   revalidatePath("/admin/produk");
-  return { ok: true };
+  return done();
 }
 
 export async function deleteView(id: unknown): Promise<ActionResult> {
@@ -52,5 +53,5 @@ export async function deleteView(id: unknown): Promise<ActionResult> {
   const { error } = await db.from("admin_saved_views").delete().eq("id", parsed.data);
   if (error) return fail("Belum bisa menghapus. Coba lagi sebentar.");
   revalidatePath("/admin/produk");
-  return { ok: true };
+  return done();
 }

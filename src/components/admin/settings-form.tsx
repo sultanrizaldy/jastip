@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/controls";
@@ -11,7 +10,6 @@ import type { AdminSettings } from "@/lib/admin/content";
 
 /** Pengaturan toko, WhatsApp, dan sosial (S5.1). Handle sosial berlabel "contoh" sampai pemilik mengisi yang asli. */
 export function SettingsForm({ initial }: { initial: AdminSettings }) {
-  const router = useRouter();
   const [v, setV] = useState<AdminSettings>(initial);
   const [error, setError] = useState<{ field?: string; message: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -28,7 +26,6 @@ export function SettingsForm({ initial }: { initial: AdminSettings }) {
     if (!res) return setError({ message: "Belum bisa menghubungi server." });
     if (!res.ok) return setError({ field: res.field, message: res.error });
     toast("Tersimpan");
-    router.refresh();
   }
 
   return (

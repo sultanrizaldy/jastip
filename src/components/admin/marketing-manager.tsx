@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { ProductImage } from "@/components/catalog/product-image";
 import { EmptyState } from "@/components/states/empty-state";
@@ -118,7 +117,6 @@ export function MarketingManager({
   rows: AdminModule[];
   products: { id: string; name: string }[];
 }) {
-  const router = useRouter();
   const label = MODULE_LABELS[kind];
   const fields = [...MODULE_FIELDS[kind], ...SCHEDULE_FIELDS];
   const [editing, setEditing] = useState<string | "new" | null>(null);
@@ -159,7 +157,6 @@ export function MarketingManager({
     if (!res.ok) return setError({ field: res.field, message: res.error });
     toast("Tersimpan");
     setEditing(null);
-    router.refresh();
   }
 
   async function run(action: () => Promise<{ ok: boolean; error?: string }>, ok?: string) {
@@ -167,7 +164,6 @@ export function MarketingManager({
     if (!res) return toast("Belum bisa menghubungi server.");
     if (!res.ok) return toast(res.error ?? "Gagal.");
     if (ok) toast(ok);
-    router.refresh();
   }
 
   const liveCount = rows.filter((r) => r.status === "live").length;

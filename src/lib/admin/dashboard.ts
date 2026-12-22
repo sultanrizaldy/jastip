@@ -5,7 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { listAdminModules } from "./marketing";
 import { MODULE_KINDS, MODULE_LABELS, type ModuleKind } from "./marketing-fields";
-import { moduleClicks, summarize, type ModuleClick, type StatRow, type Summary } from "./stats";
+import { summarize, type ModuleClick, type StatRow, type Summary } from "./stats";
 
 export interface NamedModuleClick extends ModuleClick {
   label: string;
@@ -56,37 +56,44 @@ async function campaignModules() {
   return { out, names };
 }
 
-/** Klik per modul (banner dan link bio) 30 hari terakhir. Tidak bergantung pada rekap harian. */
-async function recentModuleClicks() {
+/** Klik per modul (banner dan link bio) 30 hari terakhir, dihitung di basis data (12 baris, bukan 20.000 event). */
+async function recentModuleClicks(): Promise<ModuleClick[]> {
   const db = await createServerSupabase();
-  const ev = await db
-    .from("events")
-    .select("type,meta")
-    .in("type", ["banner_click", "bio_click"])
-    .gte("occurred_at", new Date(Date.now() - 30 * 86_400_000).toISOString())
-    .limit(20000);
-  return moduleClicks(
-    (ev.data ?? []).map((e) => ({
-      type: e.type as string,
-      meta: e.meta as Record<string, unknown>,
-    })),
-  );
+  const { data, error } = await db.rpc("admin_module_clicks", { p_days: 30 });
+  if (error) throw error;
+  return ((data ?? []) as { module: string; id: string; clicks: number | string }[]).map((r) => ({
+    module: r.module,
+    id: r.id,
+    clicks: Number(r.clicks),
+  }));
 }
 
-/** Rekap harian: hitung ulang hari ini dan kemarin, baru baca 30 hari, lalu beri nama produk populer. */
-async function dailySummary() {
-  const today = dayWib();
-  // Rekap hari ini dan kemarin dihitung ulang saat dashboard dibuka; sisanya dari rekap harian.
+/**
+ * Rekap hari ini dan kemarin dihitung ulang saat dashboard dibuka, tapi paling sering sekali per
+ * `REFRESH_EVERY_MS` per instance. Dua penulisan di setiap buka dashboard dulu menahan seluruh halaman.
+ */
+const REFRESH_EVERY_MS = 60_000;
+let lastRefresh = 0;
+async function refreshRecentStats(today: string) {
+  const now = Date.now();
+  if (now - lastRefresh < REFRESH_EVERY_MS) return;
+  lastRefresh = now;
   try {
     const admin = createAdminClient();
-    const yesterday = dayWib(new Date(Date.now() - 86_400_000));
+    const yesterday = dayWib(new Date(now - 86_400_000));
     await Promise.all([
       admin.rpc("refresh_daily_stats", { day: yesterday }),
       admin.rpc("refresh_daily_stats", { day: today }),
     ]);
   } catch {
-    /* rekap lama tetap dipakai */
+    lastRefresh = 0; // coba lagi pada pembukaan berikutnya; rekap lama tetap dipakai
   }
+}
+
+/** Rekap harian: hitung ulang hari ini dan kemarin, baru baca 30 hari, lalu beri nama produk populer. */
+async function dailySummary() {
+  const today = dayWib();
+  await refreshRecentStats(today);
 
   const db = await createServerSupabase();
   const since = dayWib(new Date(Date.now() - 30 * 86_400_000));

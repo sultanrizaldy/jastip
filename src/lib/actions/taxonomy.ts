@@ -12,6 +12,7 @@ import {
 } from "@/lib/schemas/taxonomy";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { fail, type ActionResult } from "./result";
+import { done } from "./done";
 
 const SAMPLE_MODE = "Mode contoh: perubahan tidak disimpan. Hubungkan Supabase untuk menyimpan.";
 
@@ -75,7 +76,7 @@ export async function saveTaxonomy(
     : await db.from(table).insert(row);
   if (error) return fail(dbMessage(error));
   bust();
-  return { ok: true };
+  return done();
 }
 
 /**
@@ -100,5 +101,5 @@ export async function deleteTaxonomy(kind: string, id: string): Promise<ActionRe
   const { error } = await db.from(table).delete().eq("id", id);
   if (error) return fail(dbMessage(error));
   bust();
-  return { ok: true };
+  return done();
 }

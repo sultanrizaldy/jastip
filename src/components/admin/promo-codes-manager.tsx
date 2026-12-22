@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
@@ -67,7 +66,6 @@ function describe(c: AdminPromoCode): string {
 
 /** Daftar dan editor kode promo (O5.3–O5.4). Kode dihitung ulang di server saat pesanan dikirim. */
 export function PromoCodesManager({ rows, now }: { rows: AdminPromoCode[]; now: number }) {
-  const router = useRouter();
   const [editing, setEditing] = useState<string | "new" | null>(null);
   const [draft, setDraft] = useState<Draft>(blank);
   const [error, setError] = useState<{ field?: string; message: string } | null>(null);
@@ -115,7 +113,6 @@ export function PromoCodesManager({ rows, now }: { rows: AdminPromoCode[]; now: 
     if (!res.ok) return setError({ field: res.field, message: res.error });
     toast("Kode tersimpan");
     setEditing(null);
-    router.refresh();
   }
 
   async function toggle(c: AdminPromoCode) {
@@ -123,7 +120,6 @@ export function PromoCodesManager({ rows, now }: { rows: AdminPromoCode[]; now: 
     if (!res) return toast("Belum bisa menghubungi server.");
     if (!res.ok) return toast(res.error);
     toast(c.isActive ? "Kode dinonaktifkan" : "Kode diaktifkan");
-    router.refresh();
   }
 
   return (

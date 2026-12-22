@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ItemStateChip, OrderStatusChip, PaymentStateChip } from "@/components/admin/order-chips";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -37,7 +36,6 @@ const card = "border-line rounded-lg border bg-white p-5";
 const eyebrow = "text-[11px] font-bold tracking-[0.14em] uppercase";
 
 function useRun() {
-  const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   async function run<T extends { ok: boolean; error?: string }>(
     key: string,
@@ -56,7 +54,6 @@ function useRun() {
       return res;
     }
     if (done) toast(done);
-    router.refresh();
     return res;
   }
   return { busy, run };

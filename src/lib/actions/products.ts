@@ -14,6 +14,7 @@ import {
 import { getStorage } from "@/lib/storage";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { fail, type ActionResult } from "./result";
+import { done, doneWith } from "./done";
 
 const SAMPLE_MODE = "Mode contoh: perubahan tidak disimpan. Hubungkan Supabase untuk menyimpan.";
 
@@ -138,7 +139,7 @@ export async function saveProduct(
   }
 
   bust(productId ?? undefined);
-  return { ok: true, data: { id: productId!, updatedAt } };
+  return doneWith({ id: productId!, updatedAt });
 }
 
 const registerSchema = z.object({
@@ -181,7 +182,7 @@ export async function registerImage(input: unknown): Promise<ActionResult<{ id: 
     .single();
   if (error) return fail("Foto terunggah, tetapi belum tercatat. Coba lagi.");
   bust(p.data.productId);
-  return { ok: true, data: { id: data.id } };
+  return doneWith({ id: data.id });
 }
 
 const metaSchema = z.object({
@@ -211,7 +212,7 @@ export async function updateImageMeta(input: unknown): Promise<ActionResult> {
     .eq("id", p.data.imageId);
   if (error) return fail("Belum bisa menyimpan catatan foto.");
   bust();
-  return { ok: true };
+  return done();
 }
 
 export async function reorderImages(
@@ -234,7 +235,7 @@ export async function reorderImages(
     if (error) return fail("Belum bisa mengubah urutan foto.");
   }
   bust(productId);
-  return { ok: true };
+  return done();
 }
 
 export async function deleteImage(imageId: string): Promise<ActionResult> {
@@ -257,5 +258,5 @@ export async function deleteImage(imageId: string): Promise<ActionResult> {
     .remove("product-images", [data.storage_path])
     .catch(() => undefined);
   bust(data.product_id);
-  return { ok: true };
+  return done();
 }

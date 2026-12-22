@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
@@ -13,7 +12,6 @@ const blankBank: Bank = { bank: "", number: "", holder: "" };
 
 /** Rekening dan batas waktu bayar. Pembeli melihat ini hanya setelah stok dikonfirmasi. Tanpa payment gateway. */
 export function PaymentSettingsForm({ initial }: { initial: PaymentInstructions }) {
-  const router = useRouter();
   const [banks, setBanks] = useState<Bank[]>(initial.banks.length ? initial.banks : [blankBank]);
   const [hours, setHours] = useState(String(initial.deadlineHours));
   const [note, setNote] = useState(initial.note ?? "");
@@ -36,7 +34,6 @@ export function PaymentSettingsForm({ initial }: { initial: PaymentInstructions 
     if (!res) return setError({ message: "Belum bisa menghubungi server." });
     if (!res.ok) return setError({ field: res.field, message: res.error });
     toast("Pengaturan pembayaran tersimpan");
-    router.refresh();
   }
 
   return (

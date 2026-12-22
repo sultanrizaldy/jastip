@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { ProductImage } from "@/components/catalog/product-image";
@@ -22,7 +21,6 @@ const dateFmt = new Intl.DateTimeFormat("id-ID", {
 
 /** Daftar produk dengan pilihan baris, aksi massal, dan pratinjau perubahan harga sebelum diterapkan. */
 export function BulkProductList({ rows }: { rows: AdminProductRow[] }) {
-  const router = useRouter();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [panel, setPanel] = useState<"status" | "price" | null>(null);
   const [status, setStatus] = useState<(typeof PRODUCT_STATUSES)[number]>("available");
@@ -52,13 +50,11 @@ export function BulkProductList({ rows }: { rows: AdminProductRow[] }) {
     if (!res.ok) return toast(res.error);
     setPanel(null);
     setSelected(new Set());
-    router.refresh();
     toast(`${label}: ${res.data.changed} produk`, {
       label: "Batalkan",
       onClick: async () => {
         const undone = await undoBulk(res.data.undo);
         toast(undone.ok ? "Dibatalkan" : undone.error);
-        router.refresh();
       },
     });
   }
