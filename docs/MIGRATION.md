@@ -111,8 +111,12 @@ pnpm import:sheet                        # impor sungguhan
 pnpm import:sheet --only=L353,M124       # subset berdasarkan legacy_id
 pnpm import:sheet --skip-images          # tanpa foto: produk `tampil` tetap draft sampai punya foto
 pnpm import:sheet --force                # timpa produk yang sudah disunting admin
+pnpm import:sheet --file=Produk.xlsx     # baca dari file Excel hasil unduhan Sheet, bukan dari API lama
 pnpm import:sheet --retry-images         # (belum ada) impor ulang biasa sudah mencoba foto yang belum ada
 ```
+
+**Dari file Excel (`--file`).** Unduh Sheet lama sebagai `.xlsx`, lalu jalankan `--dry-run --file=...` dulu. Skrip hanya membaca sheet yang kepalanya memuat kolom `BRAND` dan `PRODUCT`; sheet lain di file yang sama (misalnya daftar pengguna lama berisi hash sandi) **tidak dibuka**. Bila ada lebih dari satu sheet mirip katalog, skrip berhenti dan meminta menyisakan satu. Baris yang hanya berisi `ID` (kerangka kosong dari Sheet lama) dilewati otomatis. Jangan simpan file `.xlsx` di dalam repositori.
+
 
 Sifat:
 - **Idempoten:** dicocokkan dengan `legacy_id`. Menjalankan ulang memperbarui, tidak menggandakan.

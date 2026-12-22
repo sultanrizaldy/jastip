@@ -6,9 +6,10 @@
  *   pnpm import:sheet --only=L353,M124       subset berdasarkan legacy_id
  *   pnpm import:sheet --skip-images          tanpa foto (staging cepat)
  *   pnpm import:sheet --force                timpa produk yang sudah disunting admin
+ *   pnpm import:sheet --file=Produk.xlsx     baca dari file Excel (hanya sheet produk), bukan dari API
  *
  * Env (impor sungguhan): NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
- * Env opsional: SHEET_API_URL (default: endpoint situs lama).
+ * Env opsional: SHEET_API_URL (default: endpoint situs lama; diabaikan bila memakai --file).
  * Foto mengikuti STORAGE_DRIVER (supabase bawaan, atau s3 dengan S3_*; lihat .env.example).
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -16,6 +17,7 @@ import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { slugify } from "../src/lib/format";
 import { createStorage } from "../src/lib/storage/factory";
+import { pickProductSheet, rowsFromTable } from "./lib/xlsx-rows";
 import {
   CATEGORY_MAP,
   mapSheetRows,
@@ -34,6 +36,7 @@ const value = (name: string) => args.find((a) => a.startsWith(`--${name}=`))?.sp
 const DRY_RUN = flag("dry-run");
 const SKIP_IMAGES = flag("skip-images");
 const FORCE = flag("force");
+const FILE = value("file");
 const ONLY = value("only")
   ?.split(",")
   .map((s) => s.trim())
@@ -46,7 +49,16 @@ interface ImageFailure {
   reason: string;
 }
 
+async function readFileRows(path: string): Promise<SheetRow[]> {
+  const { default: readXlsxFile } = await import("read-excel-file/node");
+  const sheets = (await readXlsxFile(path)) as { sheet: string; data: unknown[][] }[];
+  const picked = pickProductSheet(sheets as never);
+  console.log(`File: sheet "${picked.sheet}" dipakai; sheet lain tidak dibaca`);
+  return rowsFromTable(picked.data as never);
+}
+
 async function fetchSheet(): Promise<SheetRow[]> {
+  if (FILE) return readFileRows(FILE);
   const res = await fetch(process.env.SHEET_API_URL ?? DEFAULT_SHEET_API, { redirect: "follow" });
   if (!res.ok) throw new Error(`Sheet API ${res.status}`);
   const json = (await res.json()) as { data?: SheetRow[] };
