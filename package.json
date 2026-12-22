@@ -53,6 +53,7 @@
     "postcss": "^8.5.35",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "read-excel-file": "^9.3.31",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
